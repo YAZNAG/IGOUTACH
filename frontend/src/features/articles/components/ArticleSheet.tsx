@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/Input'
 import { usePermission } from '@/hooks/usePermission'
 import { api, ensureCsrfCookie } from '@/lib/api'
 import { cn } from '@/lib/utils'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 interface AttributeRow {
   name: string
@@ -339,7 +340,7 @@ function SerialsTab({ productId }: { productId: number }) {
       {serials.length === 0 ? (
         <p className="text-sm text-muted">Aucun numéro de série enregistré.</p>
       ) : (
-        <table className="w-full text-sm">
+        <TableauExportable>
           <thead>
             <tr className="border-b border-line text-left text-muted">
               <th className="px-3 py-2 font-medium">Numéro</th>
@@ -372,7 +373,7 @@ function SerialsTab({ productId }: { productId: number }) {
               </tr>
             ))}
           </tbody>
-        </table>
+        </TableauExportable>
       )}
     </div>
   )

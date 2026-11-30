@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/Input'
 import type { TaxRate, TaxRateInput } from '@/features/taxrates/api/taxRatesApi'
 import { useCreateTaxRate, useDeleteTaxRate, useTaxRates, useUpdateTaxRate } from '@/features/taxrates/hooks'
 import { usePermission } from '@/hooks/usePermission'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 function errorMessage(error: unknown, fallback: string): string {
   if (error && typeof error === 'object' && 'response' in error) {
@@ -143,7 +144,7 @@ export function TaxRatesSettingsPage() {
           {isLoading ? (
             <p className="p-5 text-sm text-muted">Chargement…</p>
           ) : (
-            <table className="w-full text-sm">
+            <TableauExportable>
               <thead>
                 <tr className="border-b border-line text-left text-muted">
                   <th className="px-5 py-3 font-medium">Taux</th>
@@ -198,7 +199,7 @@ export function TaxRatesSettingsPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </TableauExportable>
           )}
         </CardBody>
       </Card>

@@ -20,6 +20,7 @@ import {
 } from '../hooks'
 import type { SupplierCreditRow } from '../api/supplierCreditsApi'
 import { HistoriqueReglementsFournisseurs } from '../components/HistoriqueReglementsFournisseurs'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 function formatMoney(value: number): string {
   return value.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -211,7 +212,7 @@ export function SupplierCreditsPage() {
               <div>
                 <p className="mb-2 text-sm font-medium text-ink">Règlements précédents</p>
                 <div className="rounded border border-line">
-                  <table className="w-full text-sm">
+                  <TableauExportable>
                     <tbody>
                       {history.map((p) => (
                         <tr key={p.id} className="border-b border-line last:border-0">
@@ -222,7 +223,7 @@ export function SupplierCreditsPage() {
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                  </TableauExportable>
                 </div>
               </div>
             ) : null}
@@ -285,7 +286,7 @@ export function SupplierCreditsPage() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <TableauExportable>
                 <thead>
                   <tr className="border-b border-line text-left text-muted">
                     <th className="px-5 py-3 font-medium">N° réception</th>
@@ -338,7 +339,7 @@ export function SupplierCreditsPage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </TableauExportable>
             </div>
           )}
         </CardBody>
@@ -349,7 +350,7 @@ export function SupplierCreditsPage() {
         <Card>
           <CardHeader title="Crédit par fournisseur" />
           <CardBody className="p-0">
-            <table className="w-full text-sm">
+            <TableauExportable>
               <thead>
                 <tr className="border-b border-line text-left text-muted">
                   <th className="px-5 py-3 font-medium">Fournisseur</th>
@@ -371,7 +372,7 @@ export function SupplierCreditsPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </TableauExportable>
           </CardBody>
         </Card>
       ) : null}

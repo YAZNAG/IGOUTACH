@@ -24,6 +24,7 @@ import {
   useToggleBlock,
   useUpdateCustomer,
 } from '../hooks'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 function errorMessage(error: unknown, fallback: string): string {
   if (error && typeof error === 'object' && 'response' in error) {
@@ -350,7 +351,7 @@ export function CustomersPage() {
           {isLoading ? (
             <p className="p-5 text-sm text-muted">Chargement…</p>
           ) : (
-            <table className="w-full text-sm">
+            <TableauExportable>
               <thead>
                 <tr className="border-b border-line text-left text-muted">
                   <SortableTh field="code" current={sort} onSort={setSort}>Code</SortableTh>
@@ -460,7 +461,7 @@ export function CustomersPage() {
                   ))
                 )}
               </tbody>
-            </table>
+            </TableauExportable>
           )}
         </CardBody>
       </Card>

@@ -19,6 +19,7 @@ import { usePermission } from '@/hooks/usePermission'
 import { api, ensureCsrfCookie } from '@/lib/api'
 import { cn, formatDate, formatDateHeure, formatNumber } from '@/lib/utils'
 import type { Paginated } from '@/types'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 interface PaymentRow {
   id: number
@@ -147,7 +148,7 @@ function PaymentsTab() {
           {isLoading ? (
             <p className="p-5 text-sm text-muted">Chargement…</p>
           ) : (
-            <table className="w-full text-sm">
+            <TableauExportable>
               <thead>
                 <tr className="border-b border-line text-left text-muted">
                   <th className="px-5 py-3 font-medium">Référence</th>
@@ -199,7 +200,7 @@ function PaymentsTab() {
                   ))
                 )}
               </tbody>
-            </table>
+            </TableauExportable>
           )}
         </CardBody>
       </Card>
@@ -483,7 +484,7 @@ function AgingTab() {
         ) : rows.length === 0 ? (
           <p className="p-5 text-sm text-muted">Aucune facture impayée.</p>
         ) : (
-          <table className="w-full text-sm">
+          <TableauExportable>
             <thead>
               <tr className="border-b border-line text-left text-muted">
                 <th className="px-5 py-3 font-medium">Client</th>
@@ -514,7 +515,7 @@ function AgingTab() {
                 <td className="tabular px-5 py-3 text-right">{formatNumber(totals.total)}</td>
               </tr>
             </tbody>
-          </table>
+          </TableauExportable>
         )}
       </CardBody>
     </Card>

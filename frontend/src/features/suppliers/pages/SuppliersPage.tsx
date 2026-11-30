@@ -12,6 +12,7 @@ import { usePermission } from '@/hooks/usePermission'
 import type { Supplier, SupplierInput } from '../api/suppliersApi'
 import { HistoriqueAchats } from '../components/HistoriqueAchats'
 import { useCreateSupplier, useDeleteSupplier, useSuppliers, useUpdateSupplier } from '../hooks'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 function errorMessage(error: unknown, fallback: string): string {
   if (error && typeof error === 'object' && 'response' in error) {
@@ -203,7 +204,7 @@ export function SuppliersPage() {
           {isLoading ? (
             <p className="p-5 text-sm text-muted">Chargement…</p>
           ) : (
-            <table className="w-full text-sm">
+            <TableauExportable>
               <thead>
                 <tr className="border-b border-line text-left text-muted">
                   <SortableTh field="code" current={sort} onSort={setSort}>Code</SortableTh>
@@ -263,7 +264,7 @@ export function SuppliersPage() {
                   ))
                 )}
               </tbody>
-            </table>
+            </TableauExportable>
           )}
         </CardBody>
       </Card>

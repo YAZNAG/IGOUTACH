@@ -32,6 +32,7 @@ import {
   useImportArticles,
   useUpdateArticle,
 } from '../hooks'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 function errorMessage(error: unknown): string {
   if (error && typeof error === 'object' && 'response' in error) {
@@ -360,7 +361,7 @@ export function ArticlesPage() {
           {isLoading ? (
             <p className="p-5 text-sm text-muted">Chargement…</p>
           ) : (
-            <table className="w-full text-sm">
+            <TableauExportable>
               <thead>
                 <tr className="border-b border-line text-left text-muted">
                   {canSelect ? (
@@ -462,7 +463,7 @@ export function ArticlesPage() {
                   ))
                 )}
               </tbody>
-            </table>
+            </TableauExportable>
           )}
         </CardBody>
       </Card>

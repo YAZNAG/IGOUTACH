@@ -13,6 +13,7 @@ import { useRechercheLocale } from '@/hooks/useRechercheLocale'
 import { api } from '@/lib/api'
 import { downloadFile } from '@/lib/download'
 import { cn, formatCurrency, formatNumber } from '@/lib/utils'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 /** Un article vendu sur la période, avec ce qu'il a rapporté. */
 interface LigneArticle {
@@ -259,7 +260,7 @@ export function TableauBeneficeArticles({ du, au }: Props) {
         ) : null}
 
         <div className="overflow-x-auto rounded border border-line">
-          <table className="w-full text-sm">
+          <TableauExportable>
             <thead>
               <tr className="border-b border-line bg-bg text-left text-muted">
                 <SortableTh field="sku" current={tri} onSort={changerTri} className="px-4">Référence</SortableTh>
@@ -326,7 +327,7 @@ export function TableauBeneficeArticles({ du, au }: Props) {
                 </tr>
               </tfoot>
             ) : null}
-          </table>
+          </TableauExportable>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted">

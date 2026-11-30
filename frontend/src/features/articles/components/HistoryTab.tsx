@@ -8,6 +8,7 @@ import { useRechercheLocale } from '@/hooks/useRechercheLocale'
 import { formatCurrency, formatNumber } from '@/lib/utils'
 import { useProductHistory } from '../hooks'
 import type { HistoryModule } from '../api/articlesApi'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 interface HistoryTabProps {
   productId: number
@@ -97,7 +98,7 @@ export function HistoryTab({ productId }: HistoryTabProps) {
           </p>
         ) : (
           <div className="max-h-[520px] overflow-y-auto">
-            <table className="w-full text-sm">
+            <TableauExportable>
               <thead className="sticky top-0 bg-card">
                 <tr className="border-b border-line text-left text-muted">
                   <th className="px-5 py-3 font-medium">Module</th>
@@ -149,7 +150,7 @@ export function HistoryTab({ productId }: HistoryTabProps) {
                   )
                 })}
               </tbody>
-            </table>
+            </TableauExportable>
           </div>
         )}
       </CardBody>

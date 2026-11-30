@@ -15,6 +15,7 @@ import { api, ensureCsrfCookie } from '@/lib/api'
 import { downloadFile } from '@/lib/download'
 import { cn, formatNumber } from '@/lib/utils'
 import { usePricingCategories } from '../hooks'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 interface CostRow {
   id: number
@@ -136,7 +137,7 @@ function HistoriqueAchats({ productId }: { productId: number }) {
 
   return (
     <div className="px-4 py-3">
-      <table className="w-full text-sm">
+      <TableauExportable>
         <thead>
           <tr className="border-b border-line text-left text-muted">
             <th className="py-2 pr-4 font-medium">Bon</th>
@@ -165,7 +166,7 @@ function HistoriqueAchats({ productId }: { productId: number }) {
             </tr>
           ))}
         </tbody>
-      </table>
+      </TableauExportable>
     </div>
   )
 }
@@ -378,7 +379,7 @@ export function PurchasePricesPage() {
             <p className="p-5 text-sm text-muted">Chargement…</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <TableauExportable>
                 <thead>
                   <tr className="border-b border-line text-left text-muted">
                     <SortableTh field="sku" current={tri} onSort={(t) => { setTri(t); setPage(1) }} className="px-4">Référence</SortableTh>
@@ -504,7 +505,7 @@ export function PurchasePricesPage() {
                     )
                   })}
                 </tbody>
-              </table>
+              </TableauExportable>
             </div>
           )}
         </CardBody>

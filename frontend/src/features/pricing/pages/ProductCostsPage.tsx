@@ -13,6 +13,7 @@ import { downloadFile } from '@/lib/download'
 import { formatNumber } from '@/lib/utils'
 import type { Category } from '@/types'
 import { usePricingCategories } from '../hooks'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 interface CostRow {
   id: number
@@ -181,7 +182,7 @@ export function ProductCostsPage() {
             <div className="p-8 text-center text-sm text-muted">Aucun article trouvé.</div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <TableauExportable>
                 <thead>
                   <tr className="border-b border-line text-left text-muted">
                     <th className="px-4 py-3 font-medium">Référence</th>
@@ -248,7 +249,7 @@ export function ProductCostsPage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </TableauExportable>
             </div>
           )}
         </CardBody>

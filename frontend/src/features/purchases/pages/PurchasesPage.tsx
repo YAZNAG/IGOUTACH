@@ -13,6 +13,7 @@ import { usePermission } from '@/hooks/usePermission'
 import { api, ensureCsrfCookie } from '@/lib/api'
 import { formatNumber } from '@/lib/utils'
 import type { Paginated } from '@/types'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 interface PoRow {
   id: number
@@ -151,7 +152,7 @@ function PoList({ onOpen }: { onOpen: (id: number) => void }) {
           {isLoading ? (
             <p className="p-5 text-sm text-muted">Chargement…</p>
           ) : (
-            <table className="w-full text-sm">
+            <TableauExportable>
               <thead>
                 <tr className="border-b border-line text-left text-muted">
                   <th className="px-5 py-3 font-medium">Référence</th>
@@ -185,7 +186,7 @@ function PoList({ onOpen }: { onOpen: (id: number) => void }) {
                   })
                 )}
               </tbody>
-            </table>
+            </TableauExportable>
           )}
         </CardBody>
       </Card>
@@ -360,7 +361,7 @@ function ReplenishmentPanel() {
         ) : rows.length === 0 ? (
           <p className="p-5 text-sm text-muted">Aucun article sous son seuil minimal.</p>
         ) : (
-          <table className="w-full text-sm">
+          <TableauExportable>
             <thead>
               <tr className="border-b border-line text-left text-muted">
                 <th className="px-5 py-3 font-medium">Référence</th>
@@ -381,7 +382,7 @@ function ReplenishmentPanel() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </TableauExportable>
         )}
       </CardBody>
     </Card>
@@ -535,7 +536,7 @@ function PoDetailView({ id, onBack }: { id: number; onBack: () => void }) {
       <Card>
         <CardHeader title={receivable ? 'Réception — saisir les quantités reçues' : 'Lignes'} />
         <CardBody className="p-0">
-          <table className="w-full text-sm">
+          <TableauExportable>
             <thead>
               <tr className="border-b border-line text-left text-muted">
                 <th className="px-5 py-3 font-medium">Référence</th>
@@ -572,7 +573,7 @@ function PoDetailView({ id, onBack }: { id: number; onBack: () => void }) {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </TableauExportable>
         </CardBody>
       </Card>
     </div>

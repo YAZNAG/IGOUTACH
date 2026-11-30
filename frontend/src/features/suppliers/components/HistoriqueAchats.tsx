@@ -11,6 +11,7 @@ import { useRechercheLocale } from '@/hooks/useRechercheLocale'
 import { api } from '@/lib/api'
 import { formatDate, formatDateHeure } from '@/lib/utils'
 import { SupplierCombobox } from '@/features/suppliers/components/SupplierCombobox'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 interface ReceiptRow {
   id: number
@@ -161,7 +162,7 @@ export function HistoriqueAchats() {
         ) : (
           <>
             <div className="overflow-x-auto rounded border border-line">
-              <table className="w-full text-sm">
+              <TableauExportable>
                 <thead>
                   <tr className="border-b border-line text-left text-muted">
                     <th className="px-4 py-2 font-medium">Date</th>
@@ -206,7 +207,7 @@ export function HistoriqueAchats() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </TableauExportable>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 text-sm">

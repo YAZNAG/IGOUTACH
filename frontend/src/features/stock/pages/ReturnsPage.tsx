@@ -14,6 +14,7 @@ import { formatCurrency, formatNumber } from '@/lib/utils'
 import { SelecteurVente, type VenteRetournable } from '../components/SelecteurVente'
 import { fetchStockEntries, type StockEntryList } from '../api/stockEntriesApi'
 import { fetchStockExits, type StockExitList } from '../api/stockExitsApi'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 interface ProductOption {
   id: number
@@ -392,7 +393,7 @@ export function ReturnsPage({ direction }: { direction: 'customer' | 'supplier' 
             <p className="p-5 text-center text-sm text-muted">Aucun retour enregistré.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <TableauExportable>
                 <thead>
                   <tr className="border-b border-line text-left text-muted">
                     <th className="px-5 py-3 font-medium">Date</th>
@@ -421,7 +422,7 @@ export function ReturnsPage({ direction }: { direction: 'customer' | 'supplier' 
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </TableauExportable>
             </div>
           )}
         </CardBody>

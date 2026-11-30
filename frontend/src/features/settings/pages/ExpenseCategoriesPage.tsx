@@ -11,6 +11,7 @@ import { Field } from '@/components/ui/Field'
 import { Input } from '@/components/ui/Input'
 import { usePermission } from '@/hooks/usePermission'
 import { api, ensureCsrfCookie } from '@/lib/api'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 interface ExpenseCategory {
   id: number
@@ -181,7 +182,7 @@ export function ExpenseCategoriesPage() {
           {isLoading ? (
             <p className="p-5 text-sm text-muted">Chargement…</p>
           ) : (
-            <table className="w-full text-sm">
+            <TableauExportable>
               <thead>
                 <tr className="border-b border-line text-left text-muted">
                   <th className="px-5 py-3 font-medium">Libellé</th>
@@ -241,7 +242,7 @@ export function ExpenseCategoriesPage() {
                   ))
                 )}
               </tbody>
-            </table>
+            </TableauExportable>
           )}
         </CardBody>
       </Card>

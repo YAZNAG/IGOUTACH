@@ -9,6 +9,7 @@ import { ChartCard } from '../components/ChartCard'
 import { RankedBarChart } from '../components/RankedBarChart'
 import { SalesTrendChart } from '../components/SalesTrendChart'
 import { StatTile } from '../components/StatTile'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 interface Periode {
   count: number
@@ -257,7 +258,7 @@ export function LieuDashboardPage() {
             {data.today_sales.length === 0 ? (
               <p className="p-5 text-sm text-muted">Aucune vente aujourd’hui.</p>
             ) : (
-              <table className="w-full text-sm">
+              <TableauExportable>
                 <tbody>
                   {data.today_sales.map((v) => (
                     <tr key={v.id} className="border-b border-line last:border-0">
@@ -277,7 +278,7 @@ export function LieuDashboardPage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </TableauExportable>
             )}
           </CardBody>
         </Card>
@@ -293,7 +294,7 @@ export function LieuDashboardPage() {
                 </Link>
               </p>
             ) : (
-              <table className="w-full text-sm">
+              <TableauExportable>
                 <tbody>
                   {data.today_expenses.map((c) => (
                     <tr key={c.id} className="border-b border-line last:border-0">
@@ -303,7 +304,7 @@ export function LieuDashboardPage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </TableauExportable>
             )}
           </CardBody>
         </Card>

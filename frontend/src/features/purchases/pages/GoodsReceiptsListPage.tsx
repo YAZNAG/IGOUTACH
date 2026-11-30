@@ -13,6 +13,7 @@ import { downloadFile, openFile } from '@/lib/download'
 import { formatDate, formatDateHeure, formatNumber } from '@/lib/utils'
 import { useGoodsReceipts } from '../hooks'
 import type { GoodsReceiptFilters } from '../api/goodsReceiptsApi'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 export function GoodsReceiptsListPage() {
   const navigate = useNavigate()
@@ -174,7 +175,7 @@ export function GoodsReceiptsListPage() {
             <div className="p-8 text-center text-sm text-muted">Aucun bon de réception trouvé.</div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <TableauExportable>
                 <thead>
                   <tr className="border-b border-line text-left text-muted">
                     <th className="px-5 py-3 font-medium">N°</th>
@@ -282,7 +283,7 @@ export function GoodsReceiptsListPage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </TableauExportable>
             </div>
           )}
         </CardBody>

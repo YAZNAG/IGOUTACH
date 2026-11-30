@@ -1,5 +1,6 @@
 import { Card, CardBody, CardHeader } from '@/components/ui/Card'
 import type { ProductDetail, StockDetail } from '../api/articlesApi'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 interface PricingTabProps {
   product: ProductDetail
@@ -50,7 +51,7 @@ export function PricingTab({ product, stock }: PricingTabProps) {
       <Card>
         <CardHeader title="Tarif en vigueur" />
         <CardBody className="p-0">
-          <table className="w-full text-sm">
+          <TableauExportable>
             <thead>
               <tr className="border-b border-line text-left text-muted">
                 <th className="px-5 py-3 font-medium">Désignation</th>
@@ -81,7 +82,7 @@ export function PricingTab({ product, stock }: PricingTabProps) {
                 <td className="px-5 py-3 text-right font-semibold text-ink">100.0%</td>
               </tr>
             </tbody>
-          </table>
+          </TableauExportable>
         </CardBody>
       </Card>
 

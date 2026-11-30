@@ -10,6 +10,7 @@ import { usePermission } from '@/hooks/usePermission'
 import { WarehouseForm } from '../components/WarehouseForm'
 import { useCreateWarehouse, useUpdateWarehouse, useWarehouses, useWarehouseTypes } from '../hooks'
 import type { Warehouse, WarehouseInput } from '../types'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 export function WarehousesPage() {
   const can = usePermission()
@@ -106,7 +107,7 @@ export function WarehousesPage() {
           {warehousesQuery.isLoading ? (
             <p className="p-5 text-sm text-muted">Chargement…</p>
           ) : (
-            <table className="w-full text-sm">
+            <TableauExportable>
               <thead>
                 <tr className="border-b border-line text-left text-muted">
                   <th className="px-5 py-3 font-medium">Code</th>
@@ -156,7 +157,7 @@ export function WarehousesPage() {
                   ))
                 )}
               </tbody>
-            </table>
+            </TableauExportable>
           )}
         </CardBody>
       </Card>

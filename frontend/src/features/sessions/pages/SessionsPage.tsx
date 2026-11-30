@@ -8,6 +8,7 @@ import { useRechercheLocale } from '@/hooks/useRechercheLocale'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { useRevokeSession, useSessions } from '../hooks'
 import type { ActiveSession } from '../api/sessionsApi'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleString('fr-FR')
@@ -46,7 +47,7 @@ export function SessionsPage() {
           {isLoading ? (
             <p className="p-5 text-sm text-muted">Chargement…</p>
           ) : (
-            <table className="w-full text-sm">
+            <TableauExportable>
               <thead>
                 <tr className="border-b border-line text-left text-muted">
                   <th className="px-5 py-3 font-medium">Utilisateur</th>
@@ -89,7 +90,7 @@ export function SessionsPage() {
                   ))
                 )}
               </tbody>
-            </table>
+            </TableauExportable>
           )}
         </CardBody>
       </Card>

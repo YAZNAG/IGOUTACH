@@ -13,6 +13,7 @@ import { BulkMarginPanel } from '../components/BulkMarginPanel'
 import { BulkUpdatePanel } from '../components/BulkUpdatePanel'
 import { PriceLevelsForm } from '../components/PriceLevelsForm'
 import { useBelowFloor, usePriceList, usePricingCategories, useProductPrices, useUpdateProductPrices } from '../hooks'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 function PriceValue({ cell }: { cell: PriceCell }) {
   if (cell.amount === null) {
@@ -118,7 +119,7 @@ export function PricingPage() {
             ) : (belowFloor.data ?? []).length === 0 ? (
               <p className="p-5 text-sm text-muted">Aucun prix sous le plancher — marges respectées.</p>
             ) : (
-              <table className="w-full text-sm">
+              <TableauExportable>
                 <thead>
                   <tr className="border-b border-line text-left text-muted">
                     <th className="px-5 py-3 font-medium">Référence</th>
@@ -137,7 +138,7 @@ export function PricingPage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </TableauExportable>
             )}
           </CardBody>
         </Card>
@@ -219,7 +220,7 @@ export function PricingPage() {
           {isLoading ? (
             <p className="p-5 text-sm text-muted">Chargement…</p>
           ) : (
-            <table className="w-full text-sm">
+            <TableauExportable>
               <thead>
                 <tr className="border-b border-line text-left text-muted">
                   <SortableTh field="sku" current={sort} onSort={setSort}>Référence</SortableTh>
@@ -266,7 +267,7 @@ export function PricingPage() {
                   ))
                 )}
               </tbody>
-            </table>
+            </TableauExportable>
           )}
         </CardBody>
       </Card>

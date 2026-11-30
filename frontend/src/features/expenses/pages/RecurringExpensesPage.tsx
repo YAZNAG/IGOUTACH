@@ -24,6 +24,7 @@ import {
   useRecurringExpenses,
   useUpdateRecurringExpense,
 } from '../recurringHooks'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 function moisCourant(): string {
   const d = new Date()
@@ -155,7 +156,7 @@ export function RecurringExpensesPage() {
               Aucune charge fixe en attente.
             </p>
           ) : (
-            <table className="w-full text-sm">
+            <TableauExportable>
               <thead>
                 <tr className="border-b border-line text-left text-muted">
                   <th className="px-5 py-3 font-medium">Charge</th>
@@ -206,7 +207,7 @@ export function RecurringExpensesPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </TableauExportable>
           )}
         </CardBody>
 
@@ -339,7 +340,7 @@ export function RecurringExpensesPage() {
                 : 'Aucune charge fixe. Créez-en une : loyer, abonnement, salaire…'}
             </p>
           ) : (
-            <table className="w-full text-sm">
+            <TableauExportable>
               <thead>
                 <tr className="border-b border-line text-left text-muted">
                   <th className="px-5 py-3 font-medium">Libellé</th>
@@ -397,7 +398,7 @@ export function RecurringExpensesPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </TableauExportable>
           )}
         </CardBody>
       </Card>

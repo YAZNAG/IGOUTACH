@@ -24,6 +24,7 @@ import {
   useSaveInventoryLines,
   useUpdateInventory,
 } from '../hooks'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 function errorMessage(error: unknown, fallback: string): string {
   if (error && typeof error === 'object' && 'response' in error) {
@@ -136,7 +137,7 @@ function InventoryList({
           {isLoading ? (
             <p className="p-5 text-sm text-muted">Chargement…</p>
           ) : (
-            <table className="w-full text-sm">
+            <TableauExportable>
               <thead>
                 <tr className="border-b border-line text-left text-muted">
                   <th className="px-5 py-3 font-medium">Référence</th>
@@ -182,7 +183,7 @@ function InventoryList({
                   ))
                 )}
               </tbody>
-            </table>
+            </TableauExportable>
           )}
         </CardBody>
       </Card>
@@ -475,7 +476,7 @@ function InventoryDetail({ id, canApprove, onBack }: { id: number; canApprove: b
           }
         />
         <CardBody className="p-0">
-          <table className="w-full text-sm">
+          <TableauExportable>
             <thead>
               <tr className="border-b border-line text-left text-muted">
                 <th className="px-5 py-3 font-medium">Référence</th>
@@ -610,7 +611,7 @@ function InventoryDetail({ id, canApprove, onBack }: { id: number; canApprove: b
                 })
               )}
             </tbody>
-          </table>
+          </TableauExportable>
         </CardBody>
       </Card>
 

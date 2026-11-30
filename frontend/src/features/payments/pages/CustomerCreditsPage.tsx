@@ -23,6 +23,7 @@ import { HistoriqueReglements } from '../components/HistoriqueReglements'
 import { api, ensureCsrfCookie } from '@/lib/api'
 import { openPdf } from '@/lib/download'
 import { cn } from '@/lib/utils'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 interface AgingRow {
   customer_id: number
@@ -563,7 +564,7 @@ export function CustomerCreditsPage() {
                   {statement.is_blocked ? <Badge tone="bad" className="ml-2">Bloqué</Badge> : null}
                 </p>
                 <div className="max-h-72 overflow-auto rounded border border-line">
-                  <table className="w-full text-sm">
+                  <TableauExportable>
                     <thead>
                       <tr className="border-b border-line text-left text-muted">
                         <th className="px-4 py-2 font-medium">Date</th>
@@ -623,7 +624,7 @@ export function CustomerCreditsPage() {
                         )
                       })}
                     </tbody>
-                  </table>
+                  </TableauExportable>
                 </div>
               </div>
             ) : null}
@@ -642,7 +643,7 @@ export function CustomerCreditsPage() {
           bodyClassName="p-0"
         >
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <TableauExportable>
                 <thead>
                   <tr className="border-b border-line text-left text-muted">
                     <th className="px-5 py-3 font-medium">Lieu</th>
@@ -674,7 +675,7 @@ export function CustomerCreditsPage() {
                     <td />
                   </tr>
                 </tfoot>
-              </table>
+              </TableauExportable>
             </div>
         </SectionPliante>
       ) : null}
@@ -719,7 +720,7 @@ export function CustomerCreditsPage() {
             </p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <TableauExportable>
                 <thead>
                   <tr className="border-b border-line text-left text-muted">
                     <th className="px-5 py-3 font-medium">Client</th>
@@ -782,7 +783,7 @@ export function CustomerCreditsPage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </TableauExportable>
             </div>
           )}
       </SectionPliante>

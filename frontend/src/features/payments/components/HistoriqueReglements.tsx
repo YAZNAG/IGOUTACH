@@ -12,6 +12,7 @@ import { useRechercheLocale } from '@/hooks/useRechercheLocale'
 import { api } from '@/lib/api'
 import { openPdf } from '@/lib/download'
 import { formatDate, formatDateHeure } from '@/lib/utils'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 interface PaymentRow {
   id: number
@@ -179,7 +180,7 @@ export function HistoriqueReglements() {
         ) : (
           <>
             <div className="overflow-x-auto rounded border border-line">
-              <table className="w-full text-sm">
+              <TableauExportable>
                 <thead>
                   <tr className="border-b border-line text-left text-muted">
                     <th className="px-4 py-2 font-medium">Date</th>
@@ -247,7 +248,7 @@ export function HistoriqueReglements() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </TableauExportable>
             </div>
 
             {meta && meta.last_page > 1 ? (

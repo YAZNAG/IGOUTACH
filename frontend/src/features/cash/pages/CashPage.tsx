@@ -13,6 +13,7 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { api, ensureCsrfCookie } from '@/lib/api'
 import { cn, formatNumber } from '@/lib/utils'
 import type { Paginated } from '@/types'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 interface Session {
   id: number
@@ -166,7 +167,7 @@ export function CashPage() {
           }
         />
         <CardBody className="p-0">
-          <table className="w-full text-sm">
+          <TableauExportable>
             <thead>
               <tr className="border-b border-line text-left text-muted">
                 <th className="px-5 py-3 font-medium">Lieu</th>
@@ -201,7 +202,7 @@ export function CashPage() {
                 ))
               )}
             </tbody>
-          </table>
+          </TableauExportable>
         </CardBody>
       </Card>
     </div>

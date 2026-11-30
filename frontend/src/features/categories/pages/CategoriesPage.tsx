@@ -18,6 +18,7 @@ import {
   useDeleteCategory,
   useUpdateCategory,
 } from '../hooks'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 function errorMessage(error: unknown): string {
   if (error && typeof error === 'object' && 'response' in error) {
@@ -197,7 +198,7 @@ export function CategoriesPage() {
           {isLoading ? (
             <p className="p-5 text-sm text-muted">Chargement…</p>
           ) : (
-            <table className="w-full text-sm">
+            <TableauExportable>
               <thead>
                 <tr className="border-b border-line text-left text-muted">
                   {canDelete ? (
@@ -283,7 +284,7 @@ export function CategoriesPage() {
                   ))
                 )}
               </tbody>
-            </table>
+            </TableauExportable>
           )}
         </CardBody>
       </Card>

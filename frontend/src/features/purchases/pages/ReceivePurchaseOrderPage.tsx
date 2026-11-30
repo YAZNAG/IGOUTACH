@@ -16,6 +16,7 @@ import { useAttachDeliveryNote, usePurchaseOrder, useReceivePurchaseOrder } from
 const TYPES_BON_LIVRAISON = 'application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.pdf,.jpg,.jpeg,.png,.webp,.heic,.heif'
 const TAILLE_MAX_BON_LIVRAISON = 15 * 1024 * 1024
 import type { PaymentStatus, PurchaseOrderLine, ReceivePurchaseOrderLineInput } from '../api/purchaseOrdersApi'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 interface ReceiveLineState {
   /** Case cochée = réception du reliquat complet. */
@@ -413,7 +414,7 @@ export function ReceivePurchaseOrderPage() {
         <CardHeader title="Lignes à réceptionner" />
         <CardBody className="p-0">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <TableauExportable>
               <thead>
                 <tr className="border-b border-line text-left text-muted">
                   <th className="px-4 py-3">
@@ -528,7 +529,7 @@ export function ReceivePurchaseOrderPage() {
                   )
                 })}
               </tbody>
-            </table>
+            </TableauExportable>
           </div>
         </CardBody>
       </Card>

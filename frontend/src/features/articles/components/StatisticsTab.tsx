@@ -8,6 +8,7 @@ import { RankedBarChart } from '@/features/dashboard/components/RankedBarChart'
 import { chartColors } from '@/features/dashboard/components/chartTheme'
 import { PriceHistoryChart } from './PriceHistoryChart'
 import type { ProductDetail, StockDetail } from '../api/articlesApi'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 interface StatisticsTabProps {
   product: ProductDetail
@@ -187,7 +188,7 @@ export function StatisticsTab({ product, stock }: StatisticsTabProps) {
             <p className="py-10 text-center text-sm text-muted">Aucune vente sur la période.</p>
           ) : (
             <div className="max-h-[420px] overflow-auto">
-              <table className="w-full text-sm">
+              <TableauExportable>
                 <thead className="sticky top-0 bg-card">
                   <tr className="border-b border-line text-left text-muted">
                     <th className="px-5 py-3 font-medium">Document</th>
@@ -218,7 +219,7 @@ export function StatisticsTab({ product, stock }: StatisticsTabProps) {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </TableauExportable>
             </div>
           )}
         </CardBody>
@@ -237,7 +238,7 @@ export function StatisticsTab({ product, stock }: StatisticsTabProps) {
               <p className="py-10 text-center text-sm text-muted">Aucune réception sur la période.</p>
             ) : (
               <div className="max-h-[420px] overflow-auto">
-                <table className="w-full text-sm">
+                <TableauExportable>
                   <thead className="sticky top-0 bg-card">
                     <tr className="border-b border-line text-left text-muted">
                       <th className="px-5 py-3 font-medium">Réception</th>
@@ -264,7 +265,7 @@ export function StatisticsTab({ product, stock }: StatisticsTabProps) {
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </TableauExportable>
               </div>
             )}
           </CardBody>
@@ -288,7 +289,7 @@ export function StatisticsTab({ product, stock }: StatisticsTabProps) {
                   }))}
                 />
               </div>
-              <table className="w-full text-sm">
+              <TableauExportable>
                 <thead>
                   <tr className="border-b border-line text-left text-muted">
                     <th className="px-5 py-3 font-medium">Lieu</th>
@@ -310,7 +311,7 @@ export function StatisticsTab({ product, stock }: StatisticsTabProps) {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </TableauExportable>
               </>
             )}
           </CardBody>
@@ -335,7 +336,7 @@ export function StatisticsTab({ product, stock }: StatisticsTabProps) {
                   }))}
                 />
               </div>
-              <table className="w-full text-sm">
+              <TableauExportable>
                 <thead>
                   <tr className="border-b border-line text-left text-muted">
                     <th className="px-5 py-3 font-medium">Client</th>
@@ -354,7 +355,7 @@ export function StatisticsTab({ product, stock }: StatisticsTabProps) {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </TableauExportable>
               </>
             )}
           </CardBody>

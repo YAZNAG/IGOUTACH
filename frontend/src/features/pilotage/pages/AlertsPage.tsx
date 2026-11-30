@@ -6,6 +6,7 @@ import { Card, CardBody, CardHeader } from '@/components/ui/Card'
 import { SearchInput } from '@/components/ui/SearchInput'
 import { useRechercheLocale } from '@/hooks/useRechercheLocale'
 import { api } from '@/lib/api'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 interface AlertRow {
   key: string
@@ -59,7 +60,7 @@ export function AlertsPage() {
           action={<SearchInput value={terme} onChange={setTerme} placeholder="Contrôle…" />}
         />
         <CardBody className="p-0">
-          <table className="w-full text-sm">
+          <TableauExportable>
             <thead>
               <tr className="border-b border-line text-left text-muted">
                 <th className="px-5 py-3 font-medium">Contrôle</th>
@@ -111,7 +112,7 @@ export function AlertsPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </TableauExportable>
         </CardBody>
       </Card>
     </div>

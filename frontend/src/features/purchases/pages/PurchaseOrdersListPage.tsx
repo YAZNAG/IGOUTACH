@@ -20,6 +20,7 @@ import {
   useSendPurchaseOrder,
 } from '../hooks'
 import type { PurchaseOrderFilters } from '../api/purchaseOrdersApi'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 const STATUS_BADGES: Record<string, { label: string; tone: 'ok' | 'warn' | 'bad' | 'sky' | 'neutral' }> = {
   draft: { label: 'Brouillon', tone: 'neutral' },
@@ -248,7 +249,7 @@ export function PurchaseOrdersListPage() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <TableauExportable>
                 <thead>
                   <tr className="border-b border-line text-left text-muted">
                     <th className="px-5 py-3 font-medium">N°</th>
@@ -395,7 +396,7 @@ export function PurchaseOrdersListPage() {
                     )
                   })}
                 </tbody>
-              </table>
+              </TableauExportable>
             </div>
           )}
         </CardBody>

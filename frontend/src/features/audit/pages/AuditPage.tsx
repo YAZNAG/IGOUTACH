@@ -12,6 +12,7 @@ import { usePermission } from '@/hooks/usePermission'
 import { downloadFile } from '@/lib/download'
 import { useAuditFilterOptions, useAuditLogs } from '../hooks'
 import type { AuditFilters } from '../api/auditApi'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 function formatDate(iso: string | null): string {
   if (!iso) return '—'
@@ -114,7 +115,7 @@ export function AuditPage() {
           {isLoading ? (
             <p className="p-5 text-sm text-muted">Chargement…</p>
           ) : (
-            <table className="w-full text-sm">
+            <TableauExportable>
               <thead>
                 <tr className="border-b border-line text-left text-muted">
                   <th className="px-5 py-3 font-medium">Date</th>
@@ -141,7 +142,7 @@ export function AuditPage() {
                   ))
                 )}
               </tbody>
-            </table>
+            </TableauExportable>
           )}
         </CardBody>
       </Card>

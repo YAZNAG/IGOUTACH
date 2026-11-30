@@ -10,6 +10,7 @@ import { Select } from '@/components/ui/Select'
 import { formatNumber } from '@/lib/utils'
 import type { Category } from '@/types'
 import { useBulkMarginPrices } from '../hooks'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 function toNumber(value: string): number | undefined {
   if (value.trim() === '') return undefined
@@ -168,7 +169,7 @@ export function BulkMarginPanel({ categories, onClose }: { categories: Category[
               />
             </div>
             <div className="max-h-72 overflow-auto rounded border border-line">
-              <table className="w-full text-sm">
+              <TableauExportable>
                 <thead>
                   <tr className="border-b border-line text-left text-muted">
                     <th className="px-4 py-2 font-medium">Référence</th>
@@ -204,7 +205,7 @@ export function BulkMarginPanel({ categories, onClose }: { categories: Category[
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </TableauExportable>
             </div>
           </>
         ) : null}

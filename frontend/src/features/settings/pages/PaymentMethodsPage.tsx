@@ -17,6 +17,7 @@ import {
   useUpdatePaymentMethod,
 } from '../hooks'
 import type { PaymentMethod, PaymentMethodInput } from '../api/settingsApi'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 const TYPES: { value: string; label: string }[] = [
   { value: 'cash', label: 'Espèces' },
@@ -121,7 +122,7 @@ export function PaymentMethodsPage() {
           {isLoading ? (
             <p className="p-5 text-sm text-muted">Chargement…</p>
           ) : (
-            <table className="w-full text-sm">
+            <TableauExportable>
               <thead>
                 <tr className="border-b border-line text-left text-muted">
                   <th className="px-5 py-3 font-medium">Code</th>
@@ -155,7 +156,7 @@ export function PaymentMethodsPage() {
                   ))
                 )}
               </tbody>
-            </table>
+            </TableauExportable>
           )}
         </CardBody>
       </Card>

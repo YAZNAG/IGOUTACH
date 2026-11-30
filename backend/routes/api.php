@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\Store\StoreCatalogController;
 use App\Http\Controllers\Api\Store\StoreOrderController;
 use App\Http\Controllers\Api\Store\StoreQuoteController;
 use App\Http\Controllers\Api\V1\StoreAdminController;
+use App\Http\Controllers\Api\V1\TableExportController;
 use App\Http\Controllers\Api\V1\AlertController;
 use App\Http\Controllers\Api\V1\AgentImagesController;
 use App\Http\Controllers\Api\V1\AssistantController;
@@ -495,6 +496,8 @@ Route::prefix('v1')->group(function () {
         Route::get('reports/breakdown', [ReportController::class, 'breakdown'])->middleware('can:report.consolidated');
         Route::get('reports/margins', [ReportController::class, 'margins'])->middleware('can:report.consolidated');
         Route::get('reports/profit-by-product', [ReportController::class, 'profitByProduct'])->middleware('can:report.consolidated');
+        // Export generique du tableau affiche : l'ecran envoie ce qu'il montre.
+        Route::post('exports/table', TableExportController::class)->middleware('throttle:60,1');
 
         // Lieux — types (référentiel) et lieux
         Route::get('warehouse-types', [WarehouseTypeController::class, 'index'])->middleware('can:warehouse.view');

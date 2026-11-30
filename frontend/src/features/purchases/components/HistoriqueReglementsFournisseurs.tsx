@@ -10,6 +10,7 @@ import { api } from '@/lib/api'
 import { usePaymentMethods } from '../hooks'
 import { formatDate, formatDateHeure } from '@/lib/utils'
 import { SupplierCombobox } from '@/features/suppliers/components/SupplierCombobox'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 interface SupplierPaymentRow {
   id: number
@@ -144,7 +145,7 @@ export function HistoriqueReglementsFournisseurs() {
         ) : (
           <>
             <div className="overflow-x-auto rounded border border-line">
-              <table className="w-full text-sm">
+              <TableauExportable>
                 <thead>
                   <tr className="border-b border-line text-left text-muted">
                     <th className="px-4 py-2 font-medium">Date</th>
@@ -173,7 +174,7 @@ export function HistoriqueReglementsFournisseurs() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </TableauExportable>
             </div>
 
             {/* Une liste coupée en silence se lirait comme un total : on le

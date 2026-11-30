@@ -20,6 +20,7 @@ import { downloadFile } from '@/lib/download'
 import { formatCurrency, formatDate, formatDateHeure, formatNumber } from '@/lib/utils'
 import type { Paginated } from '@/types'
 import { JournalDesVentes } from '../components/JournalDesVentes'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 /**
  * Message porté par un export refusé.
@@ -526,7 +527,7 @@ function SalesList({ onOpen }: { onOpen: (id: number) => void }) {
           {isLoading ? (
             <p className="p-5 text-sm text-muted">Chargement…</p>
           ) : (
-            <table className="w-full text-sm">
+            <TableauExportable>
               <thead>
                 <tr className="border-b border-line text-left text-muted">
                   <th className="px-5 py-3 font-medium">Référence</th>
@@ -611,7 +612,7 @@ function SalesList({ onOpen }: { onOpen: (id: number) => void }) {
                   ))
                 )}
               </tbody>
-            </table>
+            </TableauExportable>
           )}
         </CardBody>
       </Card>
@@ -686,7 +687,7 @@ function QuotePicker({ onClose, onConverted }: { onClose: () => void; onConverte
           <p className="text-sm text-muted">Aucun devis disponible — créez-en un dans la page Devis.</p>
         ) : (
           <div className="max-h-80 overflow-auto rounded border border-line">
-            <table className="w-full text-sm">
+            <TableauExportable>
               <thead>
                 <tr className="border-b border-line text-left text-muted">
                   <th className="px-4 py-2 font-medium">Référence</th>
@@ -721,7 +722,7 @@ function QuotePicker({ onClose, onConverted }: { onClose: () => void; onConverte
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </TableauExportable>
           </div>
         )}
         <Button variant="ghost" onClick={onClose}>Fermer</Button>
@@ -1483,7 +1484,7 @@ export function SaleDetailView({ id, onBack }: { id: number; onBack: () => void 
                 Aucune ligne. Un document doit garder au moins un article — ajoutez-en un ou abandonnez.
               </p>
             ) : (
-              <table className="w-full text-sm">
+              <TableauExportable>
                 <thead>
                   <tr className="border-b border-line text-left text-muted">
                     <th className="px-3 py-2 font-medium">Article</th>
@@ -1543,7 +1544,7 @@ export function SaleDetailView({ id, onBack }: { id: number; onBack: () => void 
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </TableauExportable>
             )}
           </CardBody>
         </Card>
@@ -1562,7 +1563,7 @@ export function SaleDetailView({ id, onBack }: { id: number; onBack: () => void 
             }
           />
           <CardBody className="p-0">
-            <table className="w-full text-sm">
+            <TableauExportable>
               <thead>
                 <tr className="border-b border-line text-left text-muted">
                   <th className="px-5 py-3 font-medium">Référence</th>
@@ -1585,7 +1586,7 @@ export function SaleDetailView({ id, onBack }: { id: number; onBack: () => void 
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </TableauExportable>
           </CardBody>
         </Card>
       )}

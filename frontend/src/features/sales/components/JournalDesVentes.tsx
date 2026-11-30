@@ -5,6 +5,7 @@ import { Card, CardBody } from '@/components/ui/Card'
 import { SearchInput } from '@/components/ui/SearchInput'
 import { useRechercheLocale } from '@/hooks/useRechercheLocale'
 import { api } from '@/lib/api'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 interface JournalDay {
   date: string
@@ -115,7 +116,7 @@ export function JournalDesVentes({ filtres }: { filtres: JournalFiltres }) {
               <div className="flex justify-end px-5 py-3">
                 <SearchInput value={terme} onChange={setTerme} placeholder="Journée…" />
               </div>
-              <table className="w-full text-sm">
+              <TableauExportable>
                 <thead>
                   <tr className="border-b border-line text-left text-muted">
                     <th className="px-5 py-3 font-medium">Journée</th>
@@ -180,7 +181,7 @@ export function JournalDesVentes({ filtres }: { filtres: JournalFiltres }) {
                     </tr>
                   </tfoot>
                 ) : null}
-              </table>
+              </TableauExportable>
 
               {/* Le serveur s'arrête à 120 journées : sans cette mention, une
                   période plus longue paraîtrait complète. */}

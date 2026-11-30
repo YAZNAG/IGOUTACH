@@ -18,6 +18,7 @@ import { api, ensureCsrfCookie } from '@/lib/api'
 import { downloadFile } from '@/lib/download'
 import { formatDate, formatDateHeure, formatNumber } from '@/lib/utils'
 import type { Paginated } from '@/types'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 interface ExpenseRow {
   id: number
@@ -300,7 +301,7 @@ export function ExpensesPage() {
           {isLoading ? (
             <p className="p-5 text-sm text-muted">Chargement…</p>
           ) : (
-            <table className="w-full text-sm">
+            <TableauExportable>
               <thead>
                 <tr className="border-b border-line text-left text-muted">
                   <th className="px-5 py-3 font-medium">Libellé</th>
@@ -378,7 +379,7 @@ export function ExpensesPage() {
                   ))
                 )}
               </tbody>
-            </table>
+            </TableauExportable>
           )}
         </CardBody>
       </Card>

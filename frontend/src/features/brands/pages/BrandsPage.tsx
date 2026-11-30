@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/Input'
 import { usePermission } from '@/hooks/usePermission'
 import type { Brand, BrandInput } from '../api/brandsApi'
 import { useBrands, useCreateBrand, useDeleteBrand, useUpdateBrand, useUploadBrandLogo } from '../hooks'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 function errorMessage(error: unknown, fallback: string): string {
   if (error && typeof error === 'object' && 'response' in error) {
@@ -161,7 +162,7 @@ export function BrandsPage() {
           {isLoading ? (
             <p className="p-5 text-sm text-muted">Chargement…</p>
           ) : (
-            <table className="w-full text-sm">
+            <TableauExportable>
               <thead>
                 <tr className="border-b border-line text-left text-muted">
                   <th className="px-5 py-3 font-medium">Logo</th>
@@ -219,7 +220,7 @@ export function BrandsPage() {
                   ))
                 )}
               </tbody>
-            </table>
+            </TableauExportable>
           )}
         </CardBody>
       </Card>

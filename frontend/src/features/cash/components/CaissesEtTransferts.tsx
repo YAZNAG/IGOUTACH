@@ -7,6 +7,7 @@ import { Card, CardBody, CardHeader } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
 import { api, ensureCsrfCookie } from '@/lib/api'
 import { formatCurrency, formatNumber } from '@/lib/utils'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 interface CaisseLieu {
   warehouse_id: number
@@ -137,7 +138,7 @@ export function CaissesEtTransferts() {
             <p className="p-5 text-sm text-muted">Aucun lieu actif.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <TableauExportable>
                 <thead>
                   <tr className="border-b border-line text-left text-muted">
                     <th className="px-5 py-3 font-medium">Lieu</th>
@@ -184,7 +185,7 @@ export function CaissesEtTransferts() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </TableauExportable>
             </div>
           )}
         </CardBody>

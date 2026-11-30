@@ -13,6 +13,7 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { usePermission } from '@/hooks/usePermission'
 import { cn, formatDateHeure, formatNumber } from '@/lib/utils'
 import { useMovements, useMovementTypes } from '../hooks'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 const PER_PAGE = [25, 50, 100, 200]
 
@@ -178,7 +179,7 @@ export function MovementsJournalPage() {
             <p className="p-5 text-sm text-muted">Chargement…</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <TableauExportable>
                 <thead>
                   <tr className="border-b border-line text-left text-muted">
                     <SortableTh field="created_at" current={sort} onSort={appliquer(setSort)}>
@@ -264,7 +265,7 @@ export function MovementsJournalPage() {
                     ))
                   )}
                 </tbody>
-              </table>
+              </TableauExportable>
             </div>
           )}
         </CardBody>

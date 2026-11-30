@@ -2,6 +2,7 @@ import { Card, CardBody, CardHeader } from '@/components/ui/Card'
 import { SearchInput } from '@/components/ui/SearchInput'
 import { useRechercheLocale } from '@/hooks/useRechercheLocale'
 import type { StockDetail } from '../api/articlesApi'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 interface StockTabProps {
   stock: StockDetail
@@ -57,7 +58,7 @@ export function StockTab({ stock }: StockTabProps) {
               {actif ? 'Aucun lieu ne correspond à cette recherche.' : 'Aucun stock en lieu.'}
             </p>
           ) : (
-            <table className="w-full text-sm">
+            <TableauExportable>
               <thead>
                 <tr className="border-b border-line text-left text-muted">
                   <th className="px-5 py-3 font-medium">Lieu</th>
@@ -92,7 +93,7 @@ export function StockTab({ stock }: StockTabProps) {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </TableauExportable>
           )}
         </CardBody>
       </Card>

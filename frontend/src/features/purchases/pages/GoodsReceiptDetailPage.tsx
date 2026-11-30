@@ -11,6 +11,7 @@ import { usePermission } from '@/hooks/usePermission'
 import { downloadFile, openFile } from '@/lib/download'
 import { formatDate, formatDateHeure, formatNumber } from '@/lib/utils'
 import { useAttachDeliveryNote, useGoodsReceipt, useRemoveDeliveryNote } from '../hooks'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 const TYPES_BON_LIVRAISON = 'application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.pdf,.jpg,.jpeg,.png,.webp,.heic,.heif'
 
@@ -299,7 +300,7 @@ export function GoodsReceiptDetailPage() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <TableauExportable>
                 <thead>
                   <tr className="border-b border-line text-left text-muted">
                     <th className="px-5 py-3 font-medium">Référence</th>
@@ -326,7 +327,7 @@ export function GoodsReceiptDetailPage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </TableauExportable>
             </div>
           )}
         </CardBody>

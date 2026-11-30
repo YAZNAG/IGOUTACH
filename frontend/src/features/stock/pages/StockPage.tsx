@@ -15,6 +15,7 @@ import { cn, formatDateHeure } from '@/lib/utils'
 import { formatNumber } from '@/lib/utils'
 import { exportMatrix, exportStock, ISSUE_REASONS, searchProducts, type IssueLine, type ProductLite } from '../api/stockApi'
 import { useEntryStock, useIssueStock, useMatrix, useMovements, useMovementTypes, useStock } from '../hooks'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 function errorMessage(error: unknown, fallback: string): string {
   if (error && typeof error === 'object' && 'response' in error) {
@@ -263,7 +264,7 @@ function StockByWarehouse({ warehouseId }: { warehouseId: number | null }) {
         {isLoading ? (
           <p className="p-5 text-sm text-muted">Chargement…</p>
         ) : (
-          <table className="w-full text-sm">
+          <TableauExportable>
             <thead>
               <tr className="border-b border-line text-left text-muted">
                 <SortableTh field="sku" current={sort} onSort={reinitialiser(setSort)}>
@@ -317,7 +318,7 @@ function StockByWarehouse({ warehouseId }: { warehouseId: number | null }) {
                 })
               )}
             </tbody>
-          </table>
+          </TableauExportable>
         )}
       </CardBody>
       <PiedTableau meta={meta} page={page} onPage={setPage} />
@@ -399,7 +400,7 @@ function MovementsJournal({ warehouseId }: { warehouseId: number | null }) {
         {isLoading ? (
           <p className="p-5 text-sm text-muted">Chargement…</p>
         ) : (
-          <table className="w-full text-sm">
+          <TableauExportable>
             <thead>
               <tr className="border-b border-line text-left text-muted">
                 <SortableTh field="created_at" current={sort} onSort={reinitialiser(setSort)}>
@@ -444,7 +445,7 @@ function MovementsJournal({ warehouseId }: { warehouseId: number | null }) {
                 ))
               )}
             </tbody>
-          </table>
+          </TableauExportable>
         )}
       </CardBody>
       <PiedTableau meta={meta} page={page} onPage={setPage} />
@@ -504,7 +505,7 @@ function AllWarehousesMatrix() {
         {isLoading ? (
           <p className="p-5 text-sm text-muted">Chargement…</p>
         ) : (
-          <table className="w-full text-sm">
+          <TableauExportable>
             <thead>
               <tr className="border-b border-line text-left text-muted">
                 <SortableTh field="sku" current={sort} onSort={reinitialiser(setSort)}>
@@ -551,7 +552,7 @@ function AllWarehousesMatrix() {
                 ))
               )}
             </tbody>
-          </table>
+          </TableauExportable>
         )}
       </CardBody>
       <PiedTableau meta={meta} page={page} onPage={setPage} />
@@ -649,7 +650,7 @@ function EntryForm({ warehouseId, onDone }: { warehouseId: number | null; onDone
         ) : null}
 
         {lines.length > 0 ? (
-          <table className="w-full text-sm">
+          <TableauExportable>
             <thead>
               <tr className="border-b border-line text-left text-muted">
                 <th className="px-3 py-2 font-medium">Article</th>
@@ -703,7 +704,7 @@ function EntryForm({ warehouseId, onDone }: { warehouseId: number | null; onDone
                 </tr>
               ))}
             </tbody>
-          </table>
+          </TableauExportable>
         ) : (
           <p className="text-sm text-muted">Aucune ligne. Recherchez un article ci-dessus pour l'ajouter.</p>
         )}
@@ -801,7 +802,7 @@ function IssueForm({ warehouseId, onDone }: { warehouseId: number | null; onDone
         ) : null}
 
         {lines.length > 0 ? (
-          <table className="w-full text-sm">
+          <TableauExportable>
             <thead>
               <tr className="border-b border-line text-left text-muted">
                 <th className="px-3 py-2 font-medium">Article</th>
@@ -846,7 +847,7 @@ function IssueForm({ warehouseId, onDone }: { warehouseId: number | null; onDone
                 </tr>
               ))}
             </tbody>
-          </table>
+          </TableauExportable>
         ) : (
           <p className="text-sm text-muted">Aucune ligne. Recherchez un article ci-dessus pour l'ajouter.</p>
         )}

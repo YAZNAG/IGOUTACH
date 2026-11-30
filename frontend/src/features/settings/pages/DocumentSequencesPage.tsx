@@ -6,6 +6,7 @@ import { useRechercheLocale } from '@/hooks/useRechercheLocale'
 import { Input } from '@/components/ui/Input'
 import { usePermission } from '@/hooks/usePermission'
 import { useDocumentSequences, useUpdateDocumentSequence } from '../hooks'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 const KEY_LABELS: Record<string, string> = {
   sale_invoice: 'Facture de vente',
@@ -54,7 +55,7 @@ export function DocumentSequencesPage() {
           {isLoading ? (
             <p className="p-5 text-sm text-muted">Chargement…</p>
           ) : (
-            <table className="w-full text-sm">
+            <TableauExportable>
               <thead>
                 <tr className="border-b border-line text-left text-muted">
                   <th className="px-5 py-3 font-medium">Document</th>
@@ -110,7 +111,7 @@ export function DocumentSequencesPage() {
                   )
                 })}
               </tbody>
-            </table>
+            </TableauExportable>
           )}
         </CardBody>
       </Card>

@@ -15,6 +15,7 @@ import {
   type Customer,
   type CustomerStatement,
 } from '../api/customersApi'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 interface SaleRow {
   id: number
@@ -251,7 +252,7 @@ export function CustomerDetailPage() {
           <CardHeader title="Où la créance a été laissée" />
           <CardBody className="p-0">
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <TableauExportable>
                 <thead>
                   <tr className="border-b border-line text-left text-muted">
                     <th className="px-5 py-3 font-medium">Lieu</th>
@@ -279,7 +280,7 @@ export function CustomerDetailPage() {
                     </td>
                   </tr>
                 </tbody>
-              </table>
+              </TableauExportable>
             </div>
           </CardBody>
         </Card>
@@ -378,7 +379,7 @@ export function CustomerDetailPage() {
             </p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <TableauExportable>
                 <thead>
                   <tr className="border-b border-line text-left text-muted">
                     <th className="px-5 py-3 font-medium">Référence</th>
@@ -435,7 +436,7 @@ export function CustomerDetailPage() {
                     )
                   })}
                 </tbody>
-              </table>
+              </TableauExportable>
             </div>
           )}
         </CardBody>
@@ -469,7 +470,7 @@ export function CustomerDetailPage() {
             </p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <TableauExportable>
                 <thead>
                   <tr className="border-b border-line text-left text-muted">
                     <th className="px-5 py-3 font-medium">Date et heure</th>
@@ -504,7 +505,7 @@ export function CustomerDetailPage() {
                     )
                   })}
                 </tbody>
-              </table>
+              </TableauExportable>
             </div>
           )}
         </CardBody>

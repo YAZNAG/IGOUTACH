@@ -11,6 +11,7 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { formatDateHeure, formatNumber } from '@/lib/utils'
 import type { Movement, MovementSummaryRow } from '../api/articlesApi'
 import { useProductMovements } from '../hooks'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 const TYPE_LABELS: Record<string, string> = {
   in: 'Entrée',
@@ -69,7 +70,7 @@ function RecapMagasins({ lignes }: { lignes: MovementSummaryRow[] }) {
       />
       <CardBody className="p-0">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <TableauExportable>
             <thead>
               <tr className="border-b border-line text-left text-muted">
                 <th className="px-5 py-3 font-medium">Lieu</th>
@@ -99,7 +100,7 @@ function RecapMagasins({ lignes }: { lignes: MovementSummaryRow[] }) {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </TableauExportable>
         </div>
       </CardBody>
     </Card>
@@ -289,7 +290,7 @@ export function MovementsTab({ productId }: { productId: number }) {
             </p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <TableauExportable>
                 <thead>
                   <tr className="border-b border-line text-left text-muted">
                     <th className="px-5 py-3 font-medium">Date et heure</th>
@@ -306,7 +307,7 @@ export function MovementsTab({ productId }: { productId: number }) {
                     <LigneJournal key={m.id} m={m} />
                   ))}
                 </tbody>
-              </table>
+              </TableauExportable>
             </div>
           )}
         </CardBody>

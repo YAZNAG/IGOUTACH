@@ -17,6 +17,7 @@ import { openPdf } from '@/lib/download'
 import type { Paginated } from '@/types'
 import { formatDateHeure } from '@/lib/utils'
 import { DemandesEnAttente } from '../components/DemandesEnAttente'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 interface TransferRow {
   id: number
@@ -355,7 +356,7 @@ function TransferList({ onOpen }: { onOpen: (id: number) => void }) {
           {isLoading ? (
             <p className="p-5 text-sm text-muted">Chargement…</p>
           ) : (
-            <table className="w-full text-sm">
+            <TableauExportable>
               <thead>
                 <tr className="border-b border-line text-left text-muted">
                   <th className="px-5 py-3 font-medium">Référence</th>
@@ -432,7 +433,7 @@ function TransferList({ onOpen }: { onOpen: (id: number) => void }) {
                   ))
                 )}
               </tbody>
-            </table>
+            </TableauExportable>
           )}
         </CardBody>
       </Card>
@@ -756,7 +757,7 @@ function TransferDetailView({ id, onBack }: { id: number; onBack: () => void }) 
       <Card>
         <CardHeader title={inTransit ? 'Réception — saisir les quantités reçues' : 'Lignes'} />
         <CardBody className="p-0">
-          <table className="w-full text-sm">
+          <TableauExportable>
             <thead>
               <tr className="border-b border-line text-left text-muted">
                 <th className="px-5 py-3 font-medium">Référence</th>
@@ -788,7 +789,7 @@ function TransferDetailView({ id, onBack }: { id: number; onBack: () => void }) 
                 </tr>
               ))}
             </tbody>
-          </table>
+          </TableauExportable>
         </CardBody>
       </Card>
     </div>

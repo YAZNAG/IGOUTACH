@@ -13,6 +13,7 @@ import { downloadFile } from '@/lib/download'
 import { formatDateHeure, formatNumber } from '@/lib/utils'
 import type { Paginated } from '@/types'
 import { CreateSalePanel, SaleDetailView, type SaleRow } from './SalesPage'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 function errorMessage(error: unknown, fallback: string): string {
   if (error && typeof error === 'object' && 'response' in error) {
@@ -130,7 +131,7 @@ export function QuotesPage() {
           {isLoading ? (
             <p className="p-5 text-sm text-muted">Chargement…</p>
           ) : (
-            <table className="w-full text-sm">
+            <TableauExportable>
               <thead>
                 <tr className="border-b border-line text-left text-muted">
                   <th className="px-5 py-3 font-medium">Référence</th>
@@ -193,7 +194,7 @@ export function QuotesPage() {
                   ))
                 )}
               </tbody>
-            </table>
+            </TableauExportable>
           )}
         </CardBody>
       </Card>

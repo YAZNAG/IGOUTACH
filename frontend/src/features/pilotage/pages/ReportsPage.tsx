@@ -16,6 +16,7 @@ import { chartColors } from '@/features/dashboard/components/chartTheme'
 import { api } from '@/lib/api'
 import { downloadFile } from '@/lib/download'
 import { cn, formatCurrency, formatNumber } from '@/lib/utils'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 interface SalesRow {
   label: string
@@ -155,7 +156,7 @@ function TableauBenefice({ rows }: { rows: ProfitRow[] }) {
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-sm">
+      <TableauExportable>
         <thead>
           <tr className="border-b border-line text-left text-muted">
             <th className="py-2 pr-4 font-medium">Nom</th>
@@ -185,7 +186,7 @@ function TableauBenefice({ rows }: { rows: ProfitRow[] }) {
             </tr>
           ))}
         </tbody>
-      </table>
+      </TableauExportable>
     </div>
   )
 }
@@ -459,7 +460,7 @@ export function ReportsPage() {
           <Card className="lg:col-span-1">
             <CardHeader title="Compte de résultat" hint="Du chiffre d'affaires à ce qui reste." />
             <CardBody className="p-0">
-              <table className="w-full text-sm">
+              <TableauExportable>
                 <tbody>
                   <tr className="border-b border-line">
                     <td className="px-5 py-3 text-ink">Chiffre d'affaires</td>
@@ -504,7 +505,7 @@ export function ReportsPage() {
                     </td>
                   </tr>
                 </tbody>
-              </table>
+              </TableauExportable>
             </CardBody>
           </Card>
 
@@ -523,7 +524,7 @@ export function ReportsPage() {
                   Aucune charge enregistrée sur la période.
                 </p>
               ) : (
-                <table className="w-full text-sm">
+                <TableauExportable>
                   <tbody>
                     {profit.expenses.by_category.map((c) => (
                       <tr key={c.name} className="border-b border-line last:border-0">
@@ -542,7 +543,7 @@ export function ReportsPage() {
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </TableauExportable>
               )}
             </CardBody>
           </Card>
@@ -707,7 +708,7 @@ export function ReportsPage() {
           />
           <CardBody className="p-0">
             <div className="max-h-[360px] overflow-auto">
-              <table className="w-full text-sm">
+              <TableauExportable>
                 <thead className="sticky top-0 bg-card">
                   <tr className="border-b border-line text-left text-muted">
                     <th className="px-5 py-3 font-medium">Article</th>
@@ -747,7 +748,7 @@ export function ReportsPage() {
                     ))
                   )}
                 </tbody>
-              </table>
+              </TableauExportable>
             </div>
           </CardBody>
         </Card>
@@ -767,7 +768,7 @@ export function ReportsPage() {
           />
           <CardBody className="p-0">
             <div className="max-h-[360px] overflow-auto">
-              <table className="w-full text-sm">
+              <TableauExportable>
                 <thead className="sticky top-0 bg-card">
                   <tr className="border-b border-line text-left text-muted">
                     <th className="px-5 py-3 font-medium">Article</th>
@@ -798,7 +799,7 @@ export function ReportsPage() {
                     ))
                   )}
                 </tbody>
-              </table>
+              </TableauExportable>
             </div>
           </CardBody>
         </Card>

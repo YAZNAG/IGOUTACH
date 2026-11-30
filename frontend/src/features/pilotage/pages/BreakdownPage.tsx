@@ -12,6 +12,7 @@ import { chartColors } from '@/features/dashboard/components/chartTheme'
 import { TableauBeneficeArticles } from '../components/TableauBeneficeArticles'
 import { api } from '@/lib/api'
 import { cn, formatCurrency, formatNumber } from '@/lib/utils'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 /** Une ligne de découpage : un lieu, un client, un article, un fournisseur. */
 interface BreakdownRow {
@@ -82,7 +83,7 @@ function TableauDetail({
       <div className="mb-3 flex justify-end">
         <SearchInput value={terme} onChange={setTerme} placeholder={`Filtrer par ${colonneLibelle.toLowerCase()}…`} />
       </div>
-      <table className="w-full text-sm">
+      <TableauExportable>
       <thead>
         <tr className="border-b border-line text-left text-muted">
           <th className="py-2 pr-4 font-medium">{colonneLibelle}</th>
@@ -136,7 +137,7 @@ function TableauDetail({
           ))
         )}
       </tbody>
-      </table>
+      </TableauExportable>
     </>
   )
 }

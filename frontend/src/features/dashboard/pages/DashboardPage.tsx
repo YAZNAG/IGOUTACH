@@ -12,6 +12,7 @@ import { chartColors } from '../components/chartTheme'
 import { useDashboard } from '../hooks'
 import { DemandesEnAttente } from '@/features/transfers/components/DemandesEnAttente'
 import { AgentImagesTile } from '../components/AgentImagesTile'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 function SkeletonBlock({ className }: { className?: string }) {
   return <div className={`animate-pulse rounded-lg bg-line ${className ?? ''}`} />
@@ -284,7 +285,7 @@ export function DashboardPage() {
             hint="20 premières références, tous lieux confondus."
           />
           <CardBody className="max-h-[360px] overflow-y-auto p-0">
-            <table className="w-full text-sm">
+            <TableauExportable>
               <thead className="sticky top-0 bg-card">
                 <tr className="border-b border-line text-left text-muted">
                   <th className="px-5 py-3 font-medium">Référence</th>
@@ -311,7 +312,7 @@ export function DashboardPage() {
                   ))
                 )}
               </tbody>
-            </table>
+            </TableauExportable>
           </CardBody>
         </Card>
       </div>

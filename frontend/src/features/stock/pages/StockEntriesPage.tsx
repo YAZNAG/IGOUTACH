@@ -17,6 +17,7 @@ import {
   type StockEntryFilters,
   type StockEntryList,
 } from '../api/stockEntriesApi'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 const TYPE_BADGES: Record<string, { label: string; tone: 'ok' | 'sky' | 'warn' | 'neutral' }> = {
   in: { label: 'Réception', tone: 'ok' },
@@ -154,7 +155,7 @@ export function StockEntriesPage() {
             <div className="p-8 text-center text-sm text-muted">Aucune entrée de stock sur la période.</div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <TableauExportable>
                 <thead>
                   <tr className="border-b border-line text-left text-muted">
                     <th className="px-4 py-3 font-medium">Date</th>
@@ -245,7 +246,7 @@ export function StockEntriesPage() {
                     </tr>
                   </tfoot>
                 ) : null}
-              </table>
+              </TableauExportable>
             </div>
           )}
         </CardBody>

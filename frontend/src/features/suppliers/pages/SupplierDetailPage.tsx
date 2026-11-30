@@ -32,6 +32,7 @@ import {
   type SupplierChequeValue,
 } from '@/features/cheques/components/SupplierChequePanel'
 import { useCreateCheque, useEndorseCheque } from '@/features/cheques/hooks'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 const PO_BADGES: Record<string, { label: string; tone: 'ok' | 'warn' | 'bad' | 'sky' | 'neutral' }> = {
   draft: { label: 'Brouillon', tone: 'neutral' },
@@ -448,7 +449,7 @@ export function SupplierDetailPage() {
                 </p>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
+                  <TableauExportable>
                     <thead>
                       <tr className="border-b border-line text-left text-muted">
                         <th className="px-5 py-3 font-medium">N° réception</th>
@@ -490,7 +491,7 @@ export function SupplierDetailPage() {
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                  </TableauExportable>
                 </div>
               )}
             </CardBody>
@@ -517,7 +518,7 @@ export function SupplierDetailPage() {
                 </p>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
+                  <TableauExportable>
                     <thead>
                       <tr className="border-b border-line text-left text-muted">
                         <th className="px-5 py-3 font-medium">Date</th>
@@ -548,7 +549,7 @@ export function SupplierDetailPage() {
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                  </TableauExportable>
                 </div>
               )}
             </CardBody>
@@ -565,7 +566,7 @@ export function SupplierDetailPage() {
               <p className="p-5 text-center text-sm text-muted">Aucun bon de commande pour ce fournisseur.</p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <TableauExportable>
                   <thead>
                     <tr className="border-b border-line text-left text-muted">
                       <th className="px-5 py-3 font-medium">N°</th>
@@ -597,7 +598,7 @@ export function SupplierDetailPage() {
                       )
                     })}
                   </tbody>
-                </table>
+                </TableauExportable>
               </div>
             )}
           </CardBody>
@@ -613,7 +614,7 @@ export function SupplierDetailPage() {
               <p className="p-5 text-center text-sm text-muted">Aucune réception pour ce fournisseur.</p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <TableauExportable>
                   <thead>
                     <tr className="border-b border-line text-left text-muted">
                       <th className="px-5 py-3 font-medium">N°</th>
@@ -660,7 +661,7 @@ export function SupplierDetailPage() {
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </TableauExportable>
               </div>
             )}
           </CardBody>
@@ -679,7 +680,7 @@ export function SupplierDetailPage() {
               <p className="p-5 text-center text-sm text-muted">Aucune entrée de stock liée à ce fournisseur.</p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <TableauExportable>
                   <thead>
                     <tr className="border-b border-line text-left text-muted">
                       <th className="px-5 py-3 font-medium">Date</th>
@@ -715,7 +716,7 @@ export function SupplierDetailPage() {
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </TableauExportable>
               </div>
             )}
           </CardBody>

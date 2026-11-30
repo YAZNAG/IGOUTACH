@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/Input'
 import { usePermission } from '@/hooks/usePermission'
 import { api, ensureCsrfCookie } from '@/lib/api'
 import { cn, formatNumber } from '@/lib/utils'
+import { TableauExportable } from '@/components/ui/TableauExportable'
 
 interface ContactRow {
   id: number
@@ -164,7 +165,7 @@ function ContactsTab({ supplierId }: { supplierId: number }) {
       {contacts.length === 0 ? (
         <p className="text-sm text-muted">Aucun contact enregistré.</p>
       ) : (
-        <table className="w-full text-sm">
+        <TableauExportable>
           <thead>
             <tr className="border-b border-line text-left text-muted">
               <th className="px-3 py-2 font-medium">Nom</th>
@@ -197,7 +198,7 @@ function ContactsTab({ supplierId }: { supplierId: number }) {
               </tr>
             ))}
           </tbody>
-        </table>
+        </TableauExportable>
       )}
     </div>
   )
@@ -315,7 +316,7 @@ function ProductsTab({ supplierId }: { supplierId: number }) {
       {linked.length === 0 ? (
         <p className="text-sm text-muted">Aucun article référencé chez ce fournisseur.</p>
       ) : (
-        <table className="w-full text-sm">
+        <TableauExportable>
           <thead>
             <tr className="border-b border-line text-left text-muted">
               <th className="px-3 py-2 font-medium">Référence</th>
@@ -354,7 +355,7 @@ function ProductsTab({ supplierId }: { supplierId: number }) {
               </tr>
             ))}
           </tbody>
-        </table>
+        </TableauExportable>
       )}
     </div>
   )
