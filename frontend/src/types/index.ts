@@ -29,6 +29,8 @@ export interface Category {
 }
 
 export interface Product {
+  /** Principale en tête ; absent tant qu'aucune image n'est déposée. */
+  images?: Array<{ id: number; url: string; is_main: boolean; position: number }>
   id: number
   sku: string
   barcode: string | null

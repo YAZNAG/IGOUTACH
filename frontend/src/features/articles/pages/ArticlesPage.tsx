@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { Download, FileText, Plus, Tag, Trash2, Upload } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { Download, FileText, ImageIcon, ImageOff, Plus, Tag, Trash2, Upload, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -75,6 +75,50 @@ export function ArticlesPage() {
   const queryClient = useQueryClient()
   const [uploading, setUploading] = useState(false)
   const [imageError, setImageError] = useState<string | null>(null)
+
+  // La colonne des vignettes est une option : utile pour reconnaître un
+  // article, encombrante quand on ne cherche qu'une référence. Le choix est
+  // gardé sur ce poste.
+  const [showImages, setShowImages] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('articles:images') !== 'off'
+    } catch {
+      return true
+    }
+  })
+  useEffect(() => {
+    try {
+      localStorage.setItem('articles:images', showImages ? 'on' : 'off')
+    } catch {
+      /* stockage indisponible : le choix ne survit pas au rechargement */
+    }
+  }, [showImages])
+
+  /** Article dont on regarde l'image en grand. */
+  const [apercu, setApercu] = useState<Product | null>(null)
+
+  /** Dépôt d'une image directement depuis la liste. */
+  const vignetteInput = useRef<HTMLInputElement>(null)
+  const [cibleImage, setCibleImage] = useState<Product | null>(null)
+  const [envoiVignette, setEnvoiVignette] = useState<number | null>(null)
+  const canMedia = can('product.media_manage')
+
+  async function deposerVignette(file: File | null) {
+    const cible = cibleImage
+    setCibleImage(null)
+    if (vignetteInput.current) vignetteInput.current.value = ''
+    if (!file || !cible) return
+    setEnvoiVignette(cible.id)
+    setImageError(null)
+    try {
+      await uploadProductImage(cible.id, file)
+      queryClient.invalidateQueries({ queryKey: ['articles'] })
+    } catch {
+      setImageError(`L'image de ${cible.name} n'a pas pu être déposée (JPG, PNG ou WebP, 4 Mo max).`)
+    } finally {
+      setEnvoiVignette(null)
+    }
+  }
   const createMutation = useCreateArticle()
   const updateMutation = useUpdateArticle()
   const deleteMutation = useDeleteArticle()
@@ -317,6 +361,15 @@ export function ArticlesPage() {
           hint={meta ? `${meta.total} article(s)` : undefined}
           action={
             <div className="flex gap-2">
+              <Button
+                variant={showImages ? 'primary' : 'outline'}
+                size="sm"
+                onClick={() => setShowImages((v) => !v)}
+                title={showImages ? 'Masquer les images' : 'Afficher les images'}
+              >
+                <ImageIcon className="h-4 w-4" />
+                Images
+              </Button>
               <Select
                 value={perPage}
                 onChange={(e) => {
@@ -375,6 +428,11 @@ export function ArticlesPage() {
                       />
                     </th>
                   ) : null}
+                  {showImages ? (
+                    <th className="w-16 px-3 py-3 font-medium" data-export="skip">
+                      Image
+                    </th>
+                  ) : null}
                   <SortableTh field="sku" current={sort} onSort={setSort}>Référence</SortableTh>
                   <SortableTh field="name" current={sort} onSort={setSort}>Nom</SortableTh>
                   <th className="px-5 py-3 font-medium">Catégorie</th>
@@ -390,7 +448,7 @@ export function ArticlesPage() {
               <tbody>
                 {articles.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-5 py-8 text-center text-muted">
+                    <td colSpan={8} className="px-5 py-8 text-center text-muted">
                       Aucun article.
                     </td>
                   </tr>
@@ -406,6 +464,43 @@ export function ArticlesPage() {
                             onChange={() => toggleOne(a.id)}
                             aria-label={`Sélectionner ${a.name}`}
                           />
+                        </td>
+                      ) : null}
+                      {showImages ? (
+                        <td className="px-3 py-2">
+                          {a.images && a.images.length > 0 ? (
+                            <button
+                              type="button"
+                              onClick={() => setApercu(a)}
+                              className="block h-12 w-12 overflow-hidden rounded border border-line bg-white"
+                              title="Voir l'image en grand"
+                            >
+                              <img
+                                src={a.images[0].url}
+                                alt={a.name}
+                                loading="lazy"
+                                className="h-full w-full object-contain"
+                              />
+                            </button>
+                          ) : canMedia ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setCibleImage(a)
+                                vignetteInput.current?.click()
+                              }}
+                              disabled={envoiVignette === a.id}
+                              className="flex h-12 w-12 items-center justify-center rounded border border-dashed border-line text-faint hover:border-sky hover:text-sky disabled:opacity-50"
+                              title="Ajouter une image"
+                              aria-label={`Ajouter une image à ${a.name}`}
+                            >
+                              {envoiVignette === a.id ? <span className="text-[10px]">…</span> : <Plus className="h-4 w-4" />}
+                            </button>
+                          ) : (
+                            <span className="flex h-12 w-12 items-center justify-center rounded border border-line text-faint" title="Aucune image">
+                              <ImageOff className="h-4 w-4" />
+                            </span>
+                          )}
                         </td>
                       ) : null}
                       <td className="mono px-5 py-3 text-muted">{a.sku}</td>
@@ -527,6 +622,55 @@ export function ArticlesPage() {
         onConfirm={confirmBulk}
         onCancel={() => setBulkOpen(false)}
       />
+
+      <input
+        ref={vignetteInput}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="hidden"
+        aria-label="Image de l'article"
+        onChange={(e) => deposerVignette(e.target.files?.[0] ?? null)}
+      />
+
+      {/* L'image en grand, avec les autres images de l'article s'il en a. */}
+      {apercu ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Images de ${apercu.name}`}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setApercu(null)
+          }}
+        >
+          <div className="w-full max-w-2xl rounded-lg bg-card p-4 shadow-xl">
+            <div className="mb-3 flex items-start justify-between gap-3">
+              <div>
+                <p className="mono text-xs text-muted">{apercu.sku}</p>
+                <p className="font-semibold text-ink">{apercu.name}</p>
+              </div>
+              <div className="flex gap-1">
+                <Button variant="outline" size="sm" onClick={() => navigate(`/articles/${apercu.id}`)}>
+                  Gérer les images
+                </Button>
+                <Button variant="ghost" size="sm" onClick={() => setApercu(null)} aria-label="Fermer">
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+            <div className="flex max-h-[70vh] items-center justify-center overflow-hidden rounded bg-white">
+              <img src={apercu.images?.[0]?.url} alt={apercu.name} className="max-h-[70vh] w-auto object-contain" />
+            </div>
+            {apercu.images && apercu.images.length > 1 ? (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {apercu.images.map((img) => (
+                  <img key={img.id} src={img.url} alt="" className="h-14 w-14 rounded border border-line bg-white object-contain" />
+                ))}
+              </div>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }
