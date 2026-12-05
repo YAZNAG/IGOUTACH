@@ -52,7 +52,9 @@ final class ProductController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $products = Product::query()
-            ->with(['category:id,name', 'brand:id,name', 'unit:id,code'])
+            // Les images partent avec la liste : l'écran montre la vignette de
+            // chaque article sans une requête par ligne.
+            ->with(['category:id,name', 'brand:id,name', 'unit:id,code', 'images:id,product_id,path,is_main,position'])
             ->when($request->string('search')->isNotEmpty(), fn ($query) => $this->rechercher($query, $request->string('search')->value()))
             ->when($request->integer('category_id') > 0, fn ($q) => $q->where('category_id', $request->integer('category_id')))
             // Stock du lieu demandé, exposé comme current_stock (écran bon de commande).
