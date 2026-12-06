@@ -6,8 +6,9 @@ import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../models/catalog_product.dart';
 import '../shared/liste_paginee.dart';
+import 'product_images_sheet.dart';
 
-/// Catalogue des articles : référence, désignation, prix et stock.
+/// Catalogue des articles : référence, désignation, prix, stock et photo.
 ///
 /// Consultation seule sur mobile. Créer ou modifier un article se fait au
 /// bureau, où l'on dispose des champs et du clavier pour le faire sans
@@ -36,6 +37,15 @@ class CatalogScreen extends StatelessWidget {
         final sousSeuil = a.minStock != null && a.minStock! > 0 && stock < a.minStock!;
 
         return CarteListe(
+          vignette: a.imageUrl,
+          // Toucher la carte ouvre la galerie : voir la photo en grand, ou en
+          // prendre une sur place si on a le droit de gérer les médias.
+          onTap: () => showProductImagesSheet(
+            context,
+            productId: a.id,
+            sku: a.sku,
+            name: a.name,
+          ),
           icone: Icons.inventory_2_outlined,
           couleurIcone: stock <= 0
               ? AppTheme.danger

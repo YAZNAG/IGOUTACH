@@ -20,6 +20,7 @@ class CatalogProduct {
     required this.isSerialized,
     required this.isActive,
     this.currentStock,
+    this.imageUrl,
   });
 
   final int id;
@@ -45,6 +46,9 @@ class CatalogProduct {
   /// Stock du lieu demandé (présent seulement si `warehouse_id` est passé).
   final int? currentStock;
 
+  /// Image principale de l'article, s'il en a une.
+  final String? imageUrl;
+
   factory CatalogProduct.fromJson(Map<String, dynamic> json) {
     final category = json['category'] as Map<String, dynamic>?;
     return CatalogProduct(
@@ -64,6 +68,19 @@ class CatalogProduct {
       isSerialized: json['is_serialized'] == true,
       isActive: json['is_active'] != false,
       currentStock: (json['current_stock'] as num?)?.toInt(),
+      imageUrl: _imagePrincipale(json),
     );
   }
 }
+
+/// Adresse de l'image principale, d'après le bloc `images` de l'API
+/// (principale en tête). Null sans image.
+String? _imagePrincipale(Map<String, dynamic> json) {
+  final images = json['images'];
+  if (images is List && images.isNotEmpty) {
+    final premiere = images.first;
+    if (premiere is Map && premiere['url'] is String) return premiere['url'] as String;
+  }
+  return null;
+}
+

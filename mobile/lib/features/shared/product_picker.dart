@@ -130,6 +130,22 @@ class _ProductPickerFieldState extends State<ProductPickerField> {
                     horizontal: 4,
                     vertical: 4,
                   ),
+                  leading: product.imageUrl == null
+                      ? null
+                      : Container(
+                          width: 40,
+                          height: 40,
+                          clipBehavior: Clip.antiAlias,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Image.network(
+                            product.imageUrl!,
+                            fit: BoxFit.contain,
+                            errorBuilder: (c, e, s) => const Icon(Icons.image_outlined, size: 18),
+                          ),
+                        ),
                   title: Text(
                     product.name,
                     maxLines: 2,

@@ -271,9 +271,13 @@ class CarteListe extends StatelessWidget {
     this.icone,
     this.couleurIcone,
     this.onTap,
+    this.vignette,
   });
 
   final String titre;
+
+  /// Adresse d'une image à montrer à la place de l'icône (article avec photo).
+  final String? vignette;
 
   /// Code ou numéro, affiché en chasse fixe : c'est ainsi qu'on le reconnaît.
   final String? reference;
@@ -297,7 +301,24 @@ class CarteListe extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (icone != null) ...[
+              if (vignette != null) ...[
+                Container(
+                  width: 46,
+                  height: 46,
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppTheme.textMuted.withValues(alpha: 0.25)),
+                  ),
+                  child: Image.network(
+                    vignette!,
+                    fit: BoxFit.contain,
+                    errorBuilder: (c, e, s) => Icon(icone ?? Icons.image_outlined, size: 19, color: AppTheme.textMuted),
+                  ),
+                ),
+                const SizedBox(width: 12),
+              ] else if (icone != null) ...[
                 Container(
                   width: 38,
                   height: 38,
