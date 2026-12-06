@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { compresserImage, TYPES_IMAGE } from '@/lib/images'
 import { Plus, Star, Trash2, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Badge } from '@/components/ui/Badge'
@@ -192,7 +193,7 @@ function ImagesTab({ productId }: { productId: number }) {
     mutationFn: async (file: File) => {
       await ensureCsrfCookie()
       const form = new FormData()
-      form.append('image', file)
+      form.append('image', await compresserImage(file))
       await api.post(`/products/${productId}/images`, form, { headers: { 'Content-Type': 'multipart/form-data' } })
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
@@ -223,7 +224,7 @@ function ImagesTab({ productId }: { productId: number }) {
             {upload.isPending ? 'Envoi…' : 'Ajouter une image'}
             <input
               type="file"
-              accept="image/jpeg,image/png,image/webp"
+              accept={TYPES_IMAGE}
               className="hidden"
               onChange={(e) => {
                 const file = e.target.files?.[0]
@@ -232,7 +233,7 @@ function ImagesTab({ productId }: { productId: number }) {
               }}
             />
           </label>
-          {upload.isError ? <p className="mt-2 text-sm text-bad">Envoi impossible (JPG/PNG/WebP, 4 Mo max).</p> : null}
+          {upload.isError ? <p className="mt-2 text-sm text-bad">Envoi impossible : le fichier n'est pas une image lisible.</p> : null}
         </div>
       ) : null}
 

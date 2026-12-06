@@ -8,6 +8,7 @@ use App\Domain\Sales\Models\CashRemittance;
 use App\Domain\Sales\Models\CashSession;
 use App\Domain\Sales\Services\CashBoxService;
 use App\Http\Controllers\Controller;
+use App\Support\Images\CompresseurImage;
 use App\Rules\WarehouseAccessible;
 use App\Support\Documents\DocumentNumberGeneratorInterface;
 use Illuminate\Http\JsonResponse;
@@ -64,7 +65,7 @@ final class CashRemittanceController extends Controller
             'note' => ['nullable', 'string', 'max:255'],
             // Photo du reçu, des billets comptés ou du bordereau : ce que le
             // responsable montre pour dire « voici ce que j'ai remis ».
-            'proof' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'proof' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,bmp,avif', 'max:30720'],
         ]);
 
         $session = CashSession::withoutGlobalScopes()
@@ -90,7 +91,7 @@ final class CashRemittanceController extends Controller
         }
 
         $preuve = $request->hasFile('proof')
-            ? (string) $request->file('proof')->store('cash-remittances', 'public')
+            ? app(CompresseurImage::class)->stocker($request->file('proof'), 'cash-remittances')
             : null;
 
         $remise = CashRemittance::query()->create([

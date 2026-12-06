@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductImage;
 use App\Http\Controllers\Controller;
+use App\Support\Images\CompresseurImage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -26,12 +27,17 @@ final class ProductImageController extends Controller
     public function store(Request $request, Product $product): JsonResponse
     {
         $request->validate([
-            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            // Toute image, quelle que soit sa taille : le serveur la réduit.
+            'image' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif,bmp,avif', 'max:30720'],
         ]);
 
         /** @var UploadedFile $file */
         $file = $request->file('image');
-        $path = $file->store('products', 'public');
+        try {
+            $path = app(CompresseurImage::class)->stocker($file, 'products');
+        } catch (\RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
 
         $isFirst = $product->images()->count() === 0;
 

@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use App\Support\Images\CompresseurImage;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -275,6 +276,14 @@ final class AgentImages
 
         /** @var Product $article */
         $article = $proposition->product()->firstOrFail();
+        // Même entonnoir que les dépôts à la main : côté limité, WebP léger.
+        try {
+            $reduite = app(CompresseurImage::class)->compresser($octets);
+            $octets = $reduite['octets'];
+            $extension = $reduite['extension'];
+        } catch (\RuntimeException) {
+            // Illisible par GD : on garde le fichier tel qu'il est venu.
+        }
         $chemin = sprintf('products/agent-%d-%s.%s', $article->id, Str::lower(Str::random(8)), $extension);
         Storage::disk('public')->put($chemin, $octets);
 

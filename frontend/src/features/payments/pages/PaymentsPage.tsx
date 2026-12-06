@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { compresserImage, TYPES_IMAGE } from '@/lib/images'
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Badge } from '@/components/ui/Badge'
@@ -406,21 +407,17 @@ function CreatePaymentPanel({ onClose }: { onClose: () => void }) {
               <Input
                 id="pay-receipt"
                 type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={(e) => {
+                accept={TYPES_IMAGE}
+                onChange={async (e) => {
                   const fichier = e.target.files?.[0] ?? null
-                  if (fichier && fichier.size > 4 * 1024 * 1024) {
-                    window.alert('L’image depasse 4 Mo.')
-                    e.target.value = ''
-                    return
-                  }
-                  setJustificatif(fichier)
+                  // Toute image est acceptée : réduite ici, puis par le serveur.
+                  setJustificatif(fichier ? await compresserImage(fichier) : null)
                 }}
               />
               <p className="text-xs text-faint">
                 {justificatif
                   ? `${justificatif.name} sera joint au reglement.`
-                  : 'JPG, PNG ou WebP, 4 Mo maximum.'}
+                  : 'Toute image, réduite automatiquement.'}
               </p>
             </div>
           </Field>

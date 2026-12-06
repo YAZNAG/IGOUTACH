@@ -1,4 +1,5 @@
 import { ImagePlus, X } from 'lucide-react'
+import { compresserImage, TYPES_IMAGE } from '@/lib/images'
 import { useRef } from 'react'
 import { Field } from '@/components/ui/Field'
 import { Input } from '@/components/ui/Input'
@@ -42,15 +43,11 @@ export function ChequeDraftFields({
     onChange({ ...value, [cle]: v })
   }
 
-  function choisirImage(files: FileList | null) {
+  async function choisirImage(files: FileList | null) {
     const file = files?.[0] ?? null
 
-    if (file && file.size > 4 * 1024 * 1024) {
-      window.alert('L’image dépasse 4 Mo.')
-      return
-    }
-
-    set('image', file)
+    // Toute image est acceptée : réduite ici, puis par le serveur.
+    set('image', file ? await compresserImage(file) : null)
     if (inputImage.current) inputImage.current.value = ''
   }
 
@@ -97,7 +94,7 @@ export function ChequeDraftFields({
         <input
           ref={inputImage}
           type="file"
-          accept="image/jpeg,image/png,image/webp"
+          accept={TYPES_IMAGE}
           className="hidden"
           onChange={(e) => choisirImage(e.target.files)}
         />
@@ -128,7 +125,7 @@ export function ChequeDraftFields({
             </button>
           </span>
         ) : (
-          <span className="text-xs text-faint">Facultatif — JPG, PNG ou WebP, 4 Mo max.</span>
+          <span className="text-xs text-faint">Facultatif — toute image, réduite automatiquement.</span>
         )}
       </div>
     </div>

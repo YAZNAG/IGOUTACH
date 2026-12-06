@@ -10,6 +10,7 @@ use App\Domain\Expenses\Models\RecurringExpense;
 use App\Domain\Sales\Models\CashSession;
 use App\Domain\Sales\Services\CashBoxService;
 use App\Http\Controllers\Controller;
+use App\Support\Images\CompresseurImage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -282,7 +283,7 @@ final class ExpenseController extends Controller
             'label' => ['required', 'string', 'max:191'],
             'amount' => ['required', 'numeric', 'min:0.01'],
             'expense_date' => ['required', 'date'],
-            'receipt' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'receipt' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,bmp,avif', 'max:30720'],
             // Réglée sur-le-champ, ou portée au crédit et due.
             'payment_status' => ['sometimes', 'in:paid,unpaid'],
             // Exigé dès lors que la charge est déclarée payée : une charge
@@ -314,7 +315,7 @@ final class ExpenseController extends Controller
         if ($request->hasFile('receipt')) {
             /** @var UploadedFile $file */
             $file = $request->file('receipt');
-            $receiptPath = (string) $file->store('receipts', 'public');
+            $receiptPath = app(CompresseurImage::class)->stocker($file, 'receipts');
         }
 
         $expense = Expense::query()->create([

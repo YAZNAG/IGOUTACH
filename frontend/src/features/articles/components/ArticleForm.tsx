@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ImagePlus, X } from 'lucide-react'
 import { useRef, useState } from 'react'
+import { compresserImages, TYPES_IMAGE } from '@/lib/images'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { Button } from '@/components/ui/Button'
@@ -74,19 +75,12 @@ export function ArticleForm({ categories, brands, units, taxRates, initial, isPe
   const [erreurImage, setErreurImage] = useState<string | null>(null)
   const inputImages = useRef<HTMLInputElement>(null)
 
-  function ajouterImages(files: FileList | null) {
+  async function ajouterImages(files: FileList | null) {
     if (!files) return
     setErreurImage(null)
 
-    const retenues: File[] = []
-
-    for (const file of Array.from(files)) {
-      if (file.size > 4 * 1024 * 1024) {
-        setErreurImage(`« ${file.name} » dépasse 4 Mo et a été ignorée.`)
-        continue
-      }
-      retenues.push(file)
-    }
+    // Toute image est acceptée : elle est réduite ici, puis par le serveur.
+    const retenues = await compresserImages(Array.from(files))
 
     setImagesEnAttente((prev) => [...prev, ...retenues])
     if (inputImages.current) inputImages.current.value = ''
@@ -192,7 +186,7 @@ export function ArticleForm({ categories, brands, units, taxRates, initial, isPe
           <div>
             <p className="text-sm font-medium text-ink">Images</p>
             <p className="text-xs text-faint">
-              Facultatif — la première déposée devient l'image principale. JPG, PNG ou WebP, 4 Mo max.
+              Facultatif — la première déposée devient l'image principale. Toute image, quelle que soit sa taille : elle est réduite automatiquement.
             </p>
           </div>
           <Button type="button" variant="outline" size="sm" onClick={() => inputImages.current?.click()}>
@@ -204,7 +198,7 @@ export function ArticleForm({ categories, brands, units, taxRates, initial, isPe
         <input
           ref={inputImages}
           type="file"
-          accept="image/jpeg,image/png,image/webp"
+          accept={TYPES_IMAGE}
           multiple
           className="hidden"
           onChange={(e) => ajouterImages(e.target.files)}

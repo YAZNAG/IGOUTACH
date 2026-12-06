@@ -1,5 +1,6 @@
 import { ImagePlus, Star, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
+import { compresserImage, TYPES_IMAGE } from '@/lib/images'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardBody, CardHeader } from '@/components/ui/Card'
@@ -15,8 +16,7 @@ interface MediaTabProps {
   productId: number
 }
 
-const FORMATS = 'image/jpeg,image/png,image/webp'
-const TAILLE_MAX_MO = 4
+const FORMATS = TYPES_IMAGE
 
 export function MediaTab({ productId }: MediaTabProps) {
   const can = usePermission()
@@ -37,13 +37,9 @@ export function MediaTab({ productId }: MediaTabProps) {
     // Envoi séquentiel : le serveur renvoie la galerie complète à chaque
     // image, deux envois simultanés s'écraseraient mutuellement dans le cache.
     for (const file of Array.from(files)) {
-      if (file.size > TAILLE_MAX_MO * 1024 * 1024) {
-        setErreur(`« ${file.name} » dépasse ${TAILLE_MAX_MO} Mo.`)
-        continue
-      }
-
       try {
-        await upload.mutateAsync(file)
+        // Réduite ici avant l'envoi ; le serveur la recompresse de toute façon.
+        await upload.mutateAsync(await compresserImage(file))
       } catch {
         setErreur(`Échec du téléversement de « ${file.name} ».`)
       }
@@ -87,7 +83,7 @@ export function MediaTab({ productId }: MediaTabProps) {
             <p className="text-sm text-muted">Aucune image pour cet article.</p>
             {canManage ? (
               <p className="mt-1 text-xs text-faint">
-                JPG, PNG ou WebP — {TAILLE_MAX_MO} Mo maximum par image.
+                Toute image, quelle que soit sa taille : elle est réduite automatiquement.
               </p>
             ) : null}
           </div>

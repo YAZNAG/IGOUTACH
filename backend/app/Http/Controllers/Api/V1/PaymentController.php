@@ -14,6 +14,7 @@ use App\Domain\Sales\Models\Payment;
 use App\Domain\Sales\Models\PaymentAllocation;
 use App\Domain\Sales\Models\Sale;
 use App\Http\Controllers\Controller;
+use App\Support\Images\CompresseurImage;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
@@ -271,7 +272,7 @@ final class PaymentController extends Controller
             'received_at' => ['required', 'date'],
             'note' => ['nullable', 'string', 'max:255'],
             // Justificatif facultatif : l'avis de virement, le plus souvent.
-            'receipt' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'receipt' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,bmp,avif', 'max:30720'],
             // Règlement ventilé sur plusieurs factures du même client.
             'allocations' => ['sometimes', 'array', 'min:1'],
             'allocations.*.sale_id' => ['required', 'integer', 'exists:sales,id'],
@@ -319,7 +320,7 @@ final class PaymentController extends Controller
         if ($request->hasFile('receipt')) {
             /** @var UploadedFile $fichier */
             $fichier = $request->file('receipt');
-            $data['receipt_path'] = (string) $fichier->store('payments', 'public');
+            $data['receipt_path'] = app(CompresseurImage::class)->stocker($fichier, 'payments');
         }
 
         unset($data['receipt']);

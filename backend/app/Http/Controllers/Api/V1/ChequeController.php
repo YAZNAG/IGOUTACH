@@ -8,6 +8,7 @@ use App\Domain\Payments\Actions\DeclareChequeAction;
 use App\Domain\Payments\Models\Cheque;
 use App\Http\Controllers\Concerns\CloisonneParLieu;
 use App\Http\Controllers\Controller;
+use App\Support\Images\CompresseurImage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -90,7 +91,7 @@ final class ChequeController extends Controller
             'customer_id' => ['nullable', 'integer', 'exists:customers,id'],
             'supplier_id' => ['nullable', 'integer', 'exists:suppliers,id'],
             'note' => ['nullable', 'string', 'max:1000'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,bmp,avif', 'max:30720'],
         ]);
 
         $imagePath = null;
@@ -98,7 +99,7 @@ final class ChequeController extends Controller
         if ($request->hasFile('image')) {
             /** @var UploadedFile $file */
             $file = $request->file('image');
-            $imagePath = (string) $file->store('cheques', 'public');
+            $imagePath = app(CompresseurImage::class)->stocker($file, 'cheques');
         }
 
         try {

@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Download, FileText, ImageIcon, ImageOff, Plus, Tag, Trash2, Upload, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { compresserImage, TYPES_IMAGE } from '@/lib/images'
 import { useNavigate } from 'react-router-dom'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -111,10 +112,10 @@ export function ArticlesPage() {
     setEnvoiVignette(cible.id)
     setImageError(null)
     try {
-      await uploadProductImage(cible.id, file)
+      await uploadProductImage(cible.id, await compresserImage(file))
       queryClient.invalidateQueries({ queryKey: ['articles'] })
     } catch {
-      setImageError(`L'image de ${cible.name} n'a pas pu être déposée (JPG, PNG ou WebP, 4 Mo max).`)
+      setImageError(`L'image de ${cible.name} n'a pas pu être déposée (le fichier n'est pas une image lisible).`)
     } finally {
       setEnvoiVignette(null)
     }
@@ -626,7 +627,7 @@ export function ArticlesPage() {
       <input
         ref={vignetteInput}
         type="file"
-        accept="image/jpeg,image/png,image/webp"
+        accept={TYPES_IMAGE}
         className="hidden"
         aria-label="Image de l'article"
         onChange={(e) => deposerVignette(e.target.files?.[0] ?? null)}
