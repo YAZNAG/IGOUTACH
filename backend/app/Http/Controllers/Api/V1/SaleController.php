@@ -1158,7 +1158,11 @@ final class SaleController extends Controller
         try {
             $action->execute($sale, $request->user()?->id, $allowOverCredit);
         } catch (RuntimeException|InsufficientStockException $e) {
-            return response()->json(['message' => $e->getMessage()], 422);
+            return response()->json(array_filter([
+                'message' => $e->getMessage(),
+                // Les manques, article par article : l'écran peut les lister.
+                'shortages' => $e instanceof \App\Domain\Sales\Exceptions\StockInsuffisantPourVenteException ? $e->manques : null,
+            ], static fn ($v) => $v !== null), 422);
         }
 
         return $this->show($sale->refresh());

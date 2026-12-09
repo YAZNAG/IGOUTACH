@@ -7,6 +7,7 @@ namespace App\Domain\Sales\Actions;
 use App\Domain\Customers\Models\Customer;
 use App\Domain\Customers\Models\CustomerLedgerEntry;
 use App\Domain\Customers\Services\CustomerLedger;
+use App\Domain\Sales\Exceptions\StockInsuffisantPourVenteException;
 use App\Domain\Sales\Models\Sale;
 use App\Domain\Stock\Contracts\StockWriterInterface;
 use App\Domain\Stock\DTOs\StockMovementData;
@@ -64,6 +65,10 @@ final class ConfirmSaleAction
                     }
                 }
 
+                // Tous les manques d'un coup : refuser ligne après ligne faisait
+                // corriger et revalider autant de fois qu'il y a d'articles courts.
+                $this->verifierLeStockDeToutesLesLignes($sale);
+
                 foreach ($sale->lines as $line) {
                     $this->stock->decrease(new StockMovementData(
                         warehouseId: $sale->warehouse_id,
@@ -103,5 +108,45 @@ final class ConfirmSaleAction
 
             return $sale->refresh()->load(['lines.product:id,sku,name', 'customer:id,code,name']);
         });
+    }
+
+    /**
+     * Compare, article par article, ce que la vente demande à ce que le lieu
+     * détient, et nomme tous les manques dans une seule erreur.
+     */
+    private function verifierLeStockDeToutesLesLignes(Sale $sale): void
+    {
+        $demandes = [];
+        foreach ($sale->lines as $line) {
+            $demandes[(int) $line->product_id] = ($demandes[(int) $line->product_id] ?? 0) + (int) $line->quantity;
+        }
+        if ($demandes === []) {
+            return;
+        }
+
+        $disponibles = DB::table('stocks')
+            ->where('warehouse_id', $sale->warehouse_id)
+            ->whereIn('product_id', array_keys($demandes))
+            ->pluck('quantity', 'product_id');
+
+        $manques = [];
+        foreach ($demandes as $productId => $quantite) {
+            $dispo = (int) ($disponibles[$productId] ?? 0);
+            if ($dispo < $quantite) {
+                $manques[$productId] = ['product_id' => $productId, 'available' => $dispo, 'requested' => $quantite];
+            }
+        }
+        if ($manques === []) {
+            return;
+        }
+
+        $articles = DB::table('products')->whereIn('id', array_keys($manques))->get(['id', 'sku', 'name'])->keyBy('id');
+        $lieu = (string) (DB::table('warehouses')->where('id', $sale->warehouse_id)->value('name') ?? 'ce lieu');
+
+        throw new StockInsuffisantPourVenteException($lieu, array_values(array_map(static function (array $m) use ($articles): array {
+            $a = $articles[$m['product_id']] ?? null;
+
+            return $m + ['sku' => (string) ($a->sku ?? ''), 'name' => (string) ($a->name ?? '')];
+        }, $manques)));
     }
 }

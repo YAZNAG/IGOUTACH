@@ -699,7 +699,7 @@ function QuotePicker({ onClose, onConverted }: { onClose: () => void; onConverte
     <Card>
       <CardHeader title="Créer une vente à partir d'un devis" hint="Les lignes et le client du devis sont repris tels quels." />
       <CardBody className="space-y-3">
-        {error ? <p className="rounded border border-line bg-bad-bg px-3 py-2 text-sm text-bad">{error}</p> : null}
+        {error ? <p className="whitespace-pre-line rounded border border-line bg-bad-bg px-3 py-2 text-sm text-bad">{error}</p> : null}
         {isLoading ? (
           <p className="text-sm text-muted">Chargement…</p>
         ) : quotes.length === 0 ? (
@@ -1422,7 +1422,7 @@ export function SaleDetailView({ id, onBack }: { id: number; onBack: () => void 
       </div>
 
       {confirm.isError ? (
-        <p className="rounded border border-line bg-bad-bg px-3 py-2 text-sm text-bad">
+        <p className="whitespace-pre-line rounded border border-line bg-bad-bg px-3 py-2 text-sm text-bad">
           {errorMessage(confirm.error, 'Confirmation impossible.')}
         </p>
       ) : null}
@@ -1628,7 +1628,7 @@ export function SaleDetailView({ id, onBack }: { id: number; onBack: () => void 
             </p>
 
             {confirm.isError ? (
-              <p className="mt-3 rounded border border-line bg-bad-bg px-3 py-2 text-sm text-bad">
+              <p className="mt-3 whitespace-pre-line rounded border border-line bg-bad-bg px-3 py-2 text-sm text-bad">
                 {errorMessage(confirm.error, 'Confirmation impossible.')}
               </p>
             ) : null}
