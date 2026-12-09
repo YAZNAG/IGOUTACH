@@ -32,6 +32,7 @@ import {
   useDeleteArticle,
   useImportArticles,
   useUpdateArticle,
+  useArticlesSummary,
 } from '../hooks'
 import { TableauExportable } from '@/components/ui/TableauExportable'
 
@@ -55,6 +56,10 @@ export function ArticlesPage() {
 
   const [search, setSearch] = useState('')
   const [categoryId, setCategoryId] = useState<number>(0)
+  const [brandId, setBrandId] = useState<number>(0)
+  const [filtreStatut, setFiltreStatut] = useState<'' | '1' | '0'>('')
+  const [filtreImage, setFiltreImage] = useState<'' | '1' | '0'>('')
+  const [sansCout, setSansCout] = useState(false)
   const [page, setPage] = useState(1)
   const [perPage, setPerPage] = useState(20)
   const [sort, setSort] = useState<SortState>({ sort: 'name', direction: 'asc' })
@@ -67,11 +72,34 @@ export function ArticlesPage() {
   const { data, isLoading } = useArticles({
     search: search || undefined,
     category_id: categoryId || undefined,
+    brand_id: brandId || undefined,
+    is_active: filtreStatut || undefined,
+    has_image: filtreImage || undefined,
+    without_cost: sansCout ? 1 : undefined,
     page,
     per_page: perPage,
     sort: sort.sort,
     direction: sort.direction,
   })
+
+  // Les compteurs suivent la recherche, la famille et la marque, pas les
+  // filtres de statut ou d'image : ils disent ce qu'il reste à faire.
+  const { data: resume } = useArticlesSummary({
+    search: search || undefined,
+    category_id: categoryId || undefined,
+    brand_id: brandId || undefined,
+  })
+  const filtresActifs = Boolean(search || categoryId || brandId || filtreStatut || filtreImage || sansCout)
+
+  function effacerFiltres() {
+    setSearch('')
+    setCategoryId(0)
+    setBrandId(0)
+    setFiltreStatut('')
+    setFiltreImage('')
+    setSansCout(false)
+    setPage(1)
+  }
 
   const queryClient = useQueryClient()
   const [uploading, setUploading] = useState(false)
@@ -356,6 +384,33 @@ export function ArticlesPage() {
         />
       ) : null}
 
+      {/* Les compteurs : un clic filtre la liste sur ce qu'ils comptent. */}
+      {resume ? (
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+          {[
+            { libelle: 'Articles', valeur: resume.total, teinte: 'text-ink', actif: !filtreStatut && !filtreImage && !sansCout, action: () => { setFiltreStatut(''); setFiltreImage(''); setSansCout(false); setPage(1) } },
+            { libelle: 'Actifs', valeur: resume.active, teinte: 'text-ok', sous: `${resume.inactive} inactif(s)`, actif: filtreStatut === '1', action: () => { setFiltreStatut(filtreStatut === '1' ? '' : '1'); setPage(1) } },
+            { libelle: 'Avec image', valeur: resume.with_image, teinte: 'text-sky', sous: `${resume.image_share} % du catalogue`, actif: filtreImage === '1', action: () => { setFiltreImage(filtreImage === '1' ? '' : '1'); setPage(1) } },
+            { libelle: 'Sans image', valeur: resume.without_image, teinte: resume.without_image > 0 ? 'text-warn' : 'text-ok', sous: 'à photographier', actif: filtreImage === '0', action: () => { setFiltreImage(filtreImage === '0' ? '' : '0'); setPage(1) } },
+            ...(resume.without_cost_price !== null
+              ? [{ libelle: "Sans prix d'achat", valeur: resume.without_cost_price, teinte: resume.without_cost_price > 0 ? 'text-bad' : 'text-ok', sous: 'marge non calculable', actif: sansCout, action: () => { setSansCout(!sansCout); setPage(1) } }]
+              : []),
+          ].map((t) => (
+            <button
+              key={t.libelle}
+              type="button"
+              onClick={t.action}
+              className={`rounded-lg border bg-card p-3 text-left transition-colors hover:border-sky ${t.actif ? 'border-sky ring-1 ring-sky' : 'border-line'}`}
+              aria-pressed={t.actif}
+            >
+              <p className="text-xs font-medium text-muted">{t.libelle}</p>
+              <p className={`text-2xl font-semibold ${t.teinte}`}>{t.valeur.toLocaleString('fr-FR')}</p>
+              {t.sous ? <p className="text-xs text-faint">{t.sous}</p> : null}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
       <Card>
         <CardHeader
           title="Liste des articles"
@@ -399,6 +454,53 @@ export function ArticlesPage() {
                   </option>
                 ))}
               </Select>
+              <Select
+                value={brandId}
+                onChange={(e) => {
+                  setBrandId(Number(e.target.value))
+                  setPage(1)
+                }}
+                className="w-40"
+                aria-label="Marque"
+              >
+                <option value={0}>Toutes marques</option>
+                {brands.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </Select>
+              <Select
+                value={filtreStatut}
+                onChange={(e) => {
+                  setFiltreStatut(e.target.value as '' | '1' | '0')
+                  setPage(1)
+                }}
+                className="w-32"
+                aria-label="Statut"
+              >
+                <option value="">Tous statuts</option>
+                <option value="1">Actifs</option>
+                <option value="0">Inactifs</option>
+              </Select>
+              <Select
+                value={filtreImage}
+                onChange={(e) => {
+                  setFiltreImage(e.target.value as '' | '1' | '0')
+                  setPage(1)
+                }}
+                className="w-36"
+                aria-label="Image"
+              >
+                <option value="">Avec ou sans image</option>
+                <option value="1">Avec image</option>
+                <option value="0">Sans image</option>
+              </Select>
+              {filtresActifs ? (
+                <Button variant="ghost" size="sm" onClick={effacerFiltres} title="Effacer les filtres">
+                  <X className="h-4 w-4" />
+                </Button>
+              ) : null}
               <Input
                 placeholder="Rechercher réf / nom…"
                 value={search}

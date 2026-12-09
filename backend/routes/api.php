@@ -134,6 +134,7 @@ Route::prefix('v1')->group(function () {
 
         // Catalogue — articles
         Route::get('products', [ProductController::class, 'index'])->middleware('can:product.view');
+        Route::get('products-summary', [ProductController::class, 'summary'])->middleware('can:product.view');
         Route::get('products/export', [ProductController::class, 'export'])->middleware('can:product.view');
         Route::post('products/import', [ProductController::class, 'import'])->middleware('can:product.import');
         Route::post('products/bulk-delete', [ProductController::class, 'bulkDestroy'])->middleware('can:product.delete');

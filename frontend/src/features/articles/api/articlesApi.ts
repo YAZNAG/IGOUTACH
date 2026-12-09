@@ -25,6 +25,13 @@ export interface ArticleInput {
 export interface ArticleFilters {
   search?: string
   category_id?: number
+  brand_id?: number
+  /** '1' actifs, '0' inactifs, absent = tous. */
+  is_active?: '1' | '0'
+  /** '1' avec image, '0' sans image, absent = tous. */
+  has_image?: '1' | '0'
+  /** Articles sans prix d'achat enregistré. */
+  without_cost?: 1
   page?: number
   per_page?: number
   sort?: string
@@ -313,5 +320,21 @@ export async function fetchProductStatistics(id: number, period = '12m'): Promis
 
 export async function fetchProductHistory(id: number): Promise<ProductHistoryEntry[]> {
   const { data } = await api.get<{ data: ProductHistoryEntry[] }>(`/products/${id}/history`)
+  return data.data
+}
+
+/** Compteurs du catalogue (sous recherche, famille et marque). */
+export interface ArticlesSummary {
+  total: number
+  active: number
+  inactive: number
+  with_image: number
+  without_image: number
+  image_share: number
+  without_cost_price: number | null
+}
+
+export async function fetchArticlesSummary(filters: Pick<ArticleFilters, 'search' | 'category_id' | 'brand_id'>): Promise<ArticlesSummary> {
+  const { data } = await api.get<{ data: ArticlesSummary }>('/products-summary', { params: filters })
   return data.data
 }

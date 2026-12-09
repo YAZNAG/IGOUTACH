@@ -1,6 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Category, Paginated, Product } from '@/types'
 import {
+  fetchArticlesSummary,
+  type ArticlesSummary,
   bulkDeleteArticles,
   createArticle,
   deleteArticle,
@@ -61,6 +63,13 @@ export function useArticles(filters: ArticleFilters) {
   return useQuery<Paginated<Product>>({
     queryKey: [...KEY, filters],
     queryFn: () => fetchArticles(filters),
+  })
+}
+
+export function useArticlesSummary(filters: Pick<ArticleFilters, 'search' | 'category_id' | 'brand_id'>) {
+  return useQuery<ArticlesSummary>({
+    queryKey: [...KEY, 'summary', filters],
+    queryFn: () => fetchArticlesSummary(filters),
   })
 }
 

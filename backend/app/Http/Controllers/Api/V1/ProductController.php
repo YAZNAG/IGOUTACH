@@ -57,6 +57,7 @@ final class ProductController extends Controller
             ->with(['category:id,name', 'brand:id,name', 'unit:id,code', 'images:id,product_id,path,is_main,position'])
             ->when($request->string('search')->isNotEmpty(), fn ($query) => $this->rechercher($query, $request->string('search')->value()))
             ->when($request->integer('category_id') > 0, fn ($q) => $q->where('category_id', $request->integer('category_id')))
+            ->tap(fn ($q) => $this->filtresDeFiche($q, $request))
             // Stock du lieu demandé, exposé comme current_stock (écran bon de commande).
             ->when($request->integer('warehouse_id') > 0, function ($q) use ($request) {
                 $q->addSelect(['current_stock' => \DB::table('stocks')
@@ -441,5 +442,50 @@ final class ProductController extends Controller
     public function history(Product $product, ProductInsightsService $insights): JsonResponse
     {
         return response()->json(['data' => $insights->history($product)]);
+    }
+
+    /**
+     * Filtres sur la fiche elle-même : marque, statut, image, prix d'achat.
+     * Partagés par la liste et par ses compteurs, pour que les deux disent
+     * la même chose.
+     */
+    private function filtresDeFiche(\Illuminate\Database\Eloquent\Builder $q, Request $request): void
+    {
+        $q->when($request->integer('brand_id') > 0, fn ($x) => $x->where('brand_id', $request->integer('brand_id')))
+            ->when($request->has('is_active') && $request->input('is_active') !== '', fn ($x) => $x->where('is_active', $request->boolean('is_active')))
+            // Avec ou sans image : la photo manque à près de la moitié du catalogue,
+            // on veut pouvoir ne lister que celles qui restent à faire.
+            ->when($request->input('has_image') === '1' || $request->input('has_image') === 'true', fn ($x) => $x->whereHas('images'))
+            ->when($request->input('has_image') === '0' || $request->input('has_image') === 'false', fn ($x) => $x->whereDoesntHave('images'))
+            ->when($request->boolean('without_cost'), fn ($x) => $x->where(fn ($w) => $w->whereNull('cost_price')->orWhere('cost_price', '<=', 0)));
+    }
+
+    /**
+     * Compteurs du catalogue, sous les mêmes filtres de recherche, de
+     * famille et de marque que la liste : total, actifs, avec et sans image,
+     * sans prix d'achat.
+     * GET /products-summary
+     */
+    public function summary(Request $request): JsonResponse
+    {
+        $base = Product::query()
+            ->when($request->string('search')->isNotEmpty(), fn ($query) => $this->rechercher($query, $request->string('search')->value()))
+            ->when($request->integer('category_id') > 0, fn ($q) => $q->where('category_id', $request->integer('category_id')))
+            ->when($request->integer('brand_id') > 0, fn ($q) => $q->where('brand_id', $request->integer('brand_id')));
+
+        $total = (clone $base)->count();
+        $actifs = (clone $base)->where('is_active', true)->count();
+        $avecImage = (clone $base)->whereHas('images')->count();
+        $sansCout = (clone $base)->where(fn ($w) => $w->whereNull('cost_price')->orWhere('cost_price', '<=', 0))->count();
+
+        return response()->json(['data' => [
+            'total' => $total,
+            'active' => $actifs,
+            'inactive' => $total - $actifs,
+            'with_image' => $avecImage,
+            'without_image' => $total - $avecImage,
+            'image_share' => $total > 0 ? round($avecImage / $total * 100, 1) : 0.0,
+            'without_cost_price' => $request->user()?->can('product.view_cost_price') ? $sansCout : null,
+        ]]);
     }
 }
