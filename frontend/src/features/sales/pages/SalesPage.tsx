@@ -324,7 +324,7 @@ function SalesList({ onOpen }: { onOpen: (id: number) => void }) {
   })
 
   const { data, isLoading } = useQuery<Paginated<SaleRow>>({
-    queryKey: [...KEY, 'invoices', page, lieu, categorie, du, au, rechercheRetardee],
+    queryKey: [...KEY, 'invoices', page, lieu, categorie, du, au, rechercheRetardee, statut],
     queryFn: async () => {
       const { data: r } = await api.get<Paginated<SaleRow>>('/sales', {
         params: { page, type: 'invoice', ...filtresListe },
