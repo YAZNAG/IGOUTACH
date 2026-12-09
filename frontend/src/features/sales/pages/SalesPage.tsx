@@ -249,6 +249,8 @@ function SalesList({ onOpen }: { onOpen: (id: number) => void }) {
   const [du, setDu] = useState('')
   const [au, setAu] = useState('')
   const [recherche, setRecherche] = useState('')
+  // Statut du document : confirmé, brouillon ou annulé. Vide = tous.
+  const [statut, setStatut] = useState('')
 
   // La liste est paginee par le serveur : filtrer les vingt lignes affichees
   // laisserait croire qu'une facture n'existe pas parce qu'elle est page 3.
@@ -263,7 +265,9 @@ function SalesList({ onOpen }: { onOpen: (id: number) => void }) {
     date_from: du || undefined,
     date_to: au || undefined,
   }
-  const filtresListe = { ...filtres, search: rechercheRetardee || undefined }
+  // Le statut ne touche que la liste et ses exports : le bilan du lieu ne
+  // compte de toute façon que les ventes confirmées.
+  const filtresListe = { ...filtres, search: rechercheRetardee || undefined, status: statut || undefined }
 
   const [exportEnCours, setExportEnCours] = useState<string | null>(null)
   const [erreurExport, setErreurExport] = useState<string | null>(null)
@@ -283,6 +287,7 @@ function SalesList({ onOpen }: { onOpen: (id: number) => void }) {
       if (lieu) params.set('warehouse_id', String(lieu))
       if (categorie) params.set('category_id', String(categorie))
       if (rechercheRetardee) params.set('search', rechercheRetardee)
+      if (statut) params.set('status', statut)
 
       const chemin = quoi === 'detail' ? '/sales/lines/export' : '/sales/export'
       const nom = quoi === 'detail' ? 'IGOUTECH_ventes-detail' : 'IGOUTECH_ventes'
@@ -293,7 +298,7 @@ function SalesList({ onOpen }: { onOpen: (id: number) => void }) {
       setExportEnCours(null)
     }
   }
-  const filtreActif = lieu > 0 || categorie > 0 || du !== '' || au !== '' || recherche !== ''
+  const filtreActif = lieu > 0 || categorie > 0 || du !== '' || au !== '' || recherche !== '' || statut !== ''
 
   /** Change un filtre et revient en page 1 : la page 7 d'un autre filtre
    *  serait souvent vide, ce qui se lit comme « aucun resultat ». */
@@ -338,7 +343,7 @@ function SalesList({ onOpen }: { onOpen: (id: number) => void }) {
 
   const barreFiltres = (
     <Card>
-      <CardBody className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+      <CardBody className="grid gap-4 sm:grid-cols-2 lg:grid-cols-7">
         <Field label="Recherche" htmlFor="vte-recherche">
           <SearchInput
             id="vte-recherche"
@@ -379,6 +384,19 @@ function SalesList({ onOpen }: { onOpen: (id: number) => void }) {
           </Select>
         </Field>
 
+        <Field label="Statut" htmlFor="vte-statut">
+          <Select
+            id="vte-statut"
+            value={statut}
+            onChange={(e) => appliquer(() => setStatut(e.target.value))}
+          >
+            <option value="">Tous les statuts</option>
+            <option value="confirmed">Confirmé</option>
+            <option value="draft">Brouillon</option>
+            <option value="cancelled">Annulé</option>
+          </Select>
+        </Field>
+
         <Field label="Du" htmlFor="vte-du">
           <Input
             id="vte-du"
@@ -409,6 +427,7 @@ function SalesList({ onOpen }: { onOpen: (id: number) => void }) {
                 setDu('')
                 setAu('')
                 setRecherche('')
+                setStatut('')
               })
             }
           >
