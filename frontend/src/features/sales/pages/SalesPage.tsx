@@ -73,6 +73,7 @@ interface SaleDetail {
   status: string
   customer: { id: number; name: string; balance: number; credit_limit: number; is_blocked: boolean } | null
   warehouse: string | null
+  warehouse_id?: number | null
   subtotal: number
   discount_percent: number
   /** TVA du lieu : 0 partout ailleurs. */
@@ -222,8 +223,17 @@ function BilanLieu({ params, nomLieu }: { params: Record<string, string | number
   )
 }
 
+/** Identifiant de la fiche à ouvrir d'emblée, lu dans l'adresse (« ?detail=12 »). */
+function detailDepuisUrl(): number | null {
+  const brut = new URLSearchParams(window.location.search).get('detail')
+  const id = brut ? Number(brut) : 0
+  return Number.isInteger(id) && id > 0 ? id : null
+}
+
 export function SalesPage() {
-  const [detailId, setDetailId] = useState<number | null>(null)
+  // « ?detail=ID » ouvre directement la fiche : c'est le lien que posent le
+  // journal des mouvements et les autres écrans.
+  const [detailId, setDetailId] = useState<number | null>(detailDepuisUrl())
 
   if (detailId !== null) {
     return <SaleDetailView id={detailId} onBack={() => setDetailId(null)} />
@@ -1161,6 +1171,10 @@ export function SaleDetailView({ id, onBack }: { id: number; onBack: () => void 
   const [editing, setEditing] = useState(false)
   const [editLines, setEditLines] = useState<EditLine[]>([])
   const [editDiscount, setEditDiscount] = useState(0)
+  // Le client se change tant que la vente est en brouillon : une vente
+  // saisie sur la mauvaise fiche n'a pas à être refaite.
+  const [editCustomerId, setEditCustomerId] = useState(0)
+  const [editWalkIn, setEditWalkIn] = useState(false)
   const [editSearch, setEditSearch] = useState('')
   const debouncedEditSearch = useDebouncedValue(editSearch, 250)
 
@@ -1257,6 +1271,8 @@ export function SaleDetailView({ id, onBack }: { id: number; onBack: () => void 
       unit_price: l.unit_price,
     })))
     setEditDiscount(sale.discount_percent)
+    setEditCustomerId(sale.customer?.id ?? 0)
+    setEditWalkIn(sale.customer === null)
     setEditSearch('')
     setEditing(true)
   }
@@ -1307,6 +1323,7 @@ export function SaleDetailView({ id, onBack }: { id: number; onBack: () => void 
     mutationFn: async () => {
       await ensureCsrfCookie()
       await api.put(`/sales/${id}`, {
+        customer_id: editWalkIn ? null : editCustomerId || null,
         discount_percent: editDiscount,
         lines: editLines.map((l) => ({
           product_id: l.product_id,
@@ -1462,7 +1479,7 @@ export function SaleDetailView({ id, onBack }: { id: number; onBack: () => void 
                 </Button>
                 <Button
                   onClick={() => save.mutate()}
-                  disabled={save.isPending || editLines.length === 0}
+                  disabled={save.isPending || editLines.length === 0 || (!editWalkIn && editCustomerId === 0)}
                 >
                   {save.isPending ? 'Enregistrement…' : 'Enregistrer'}
                 </Button>
@@ -1475,6 +1492,33 @@ export function SaleDetailView({ id, onBack }: { id: number; onBack: () => void 
                 {errorMessage(save.error, 'Enregistrement impossible.')}
               </p>
             ) : null}
+
+            {/* Le client, modifiable tant que c'est un brouillon. Les prix des
+                lignes déjà saisies restent ceux de la saisie. */}
+            <div className="grid gap-3 rounded border border-line bg-bg p-3 sm:grid-cols-[auto_1fr] sm:items-end">
+              <label className="flex items-center gap-2 text-sm text-ink">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 accent-sky"
+                  checked={editWalkIn}
+                  onChange={(e) => {
+                    setEditWalkIn(e.target.checked)
+                    if (e.target.checked) setEditCustomerId(0)
+                  }}
+                />
+                Client de passage
+              </label>
+              <Field label="Client" htmlFor="edit-customer">
+                <CustomerCombobox
+                  id="edit-customer"
+                  value={editCustomerId}
+                  onChange={(cid) => setEditCustomerId(cid)}
+                  placeholder={editWalkIn ? 'Vente comptoir, sans fiche client' : 'Choisir un client…'}
+                  disabled={editWalkIn}
+                  warehouseId={sale?.warehouse_id ?? undefined}
+                />
+              </Field>
+            </div>
 
             <Input
               placeholder="Ajouter un article — réf ou nom…"
