@@ -11,6 +11,7 @@ use App\Domain\Stock\Actions\ReceiveTransferAction;
 use App\Domain\Stock\DTOs\TransferData;
 use App\Domain\Stock\DTOs\TransferLineData;
 use App\Domain\Stock\Exceptions\InsufficientStockException;
+use App\Domain\Stock\Exceptions\ManquesDeStockException;
 use App\Domain\Stock\Exceptions\InvalidTransferException;
 use App\Domain\Stock\Models\Transfer;
 use App\Domain\Warehouses\Models\Warehouse;
@@ -194,8 +195,12 @@ final class TransferController extends Controller
                 userId: $request->user()?->id,
                 note: $data['note'] ?? null,
             ));
-        } catch (InvalidTransferException|InsufficientStockException $e) {
-            return response()->json(['message' => $e->getMessage()], 422);
+        } catch (InvalidTransferException|InsufficientStockException|ManquesDeStockException $e) {
+            return response()->json(array_filter([
+                'message' => $e->getMessage(),
+                // Les manques, article par article : l'écran peut les lister.
+                'shortages' => $e instanceof ManquesDeStockException ? $e->manques : null,
+            ], static fn ($v) => $v !== null), 422);
         }
 
         return response()->json(['data' => ['id' => $transfer->id, 'reference' => $transfer->reference]], 201);
@@ -316,8 +321,12 @@ final class TransferController extends Controller
                 userId: $request->user()?->id,
                 note: $transfer->note,
             ));
-        } catch (InvalidTransferException|InsufficientStockException $e) {
-            return response()->json(['message' => $e->getMessage()], 422);
+        } catch (InvalidTransferException|InsufficientStockException|ManquesDeStockException $e) {
+            return response()->json(array_filter([
+                'message' => $e->getMessage(),
+                // Les manques, article par article : l'écran peut les lister.
+                'shortages' => $e instanceof ManquesDeStockException ? $e->manques : null,
+            ], static fn ($v) => $v !== null), 422);
         }
 
         // Le brouillon cede la place au transfert reel, seul porteur des
@@ -521,8 +530,12 @@ final class TransferController extends Controller
                 userId: $request->user()?->id,
                 note: $verrou->note,
             ));
-        } catch (InvalidTransferException|InsufficientStockException $e) {
-            return response()->json(['message' => $e->getMessage()], 422);
+        } catch (InvalidTransferException|InsufficientStockException|ManquesDeStockException $e) {
+            return response()->json(array_filter([
+                'message' => $e->getMessage(),
+                // Les manques, article par article : l'écran peut les lister.
+                'shortages' => $e instanceof ManquesDeStockException ? $e->manques : null,
+            ], static fn ($v) => $v !== null), 422);
         }
 
         // La demande porte la trace de l'accord et cède la place au transfert

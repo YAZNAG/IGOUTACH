@@ -11,6 +11,7 @@ use App\Domain\Stock\Exceptions\InvalidTransferException;
 use App\Domain\Stock\Models\MovementType;
 use App\Domain\Stock\Models\Transfer;
 use App\Domain\Stock\Models\TransferStatus;
+use App\Domain\Stock\Services\VerificateurDeStock;
 use App\Support\Documents\DocumentNumberGeneratorInterface;
 use Illuminate\Support\Facades\DB;
 
@@ -37,6 +38,15 @@ final class CreateTransferAction
 
         return DB::transaction(function () use ($data): Transfer {
             $statusId = TransferStatus::where('code', TransferStatus::IN_TRANSIT)->value('id');
+
+            // Tous les manques d'un coup, avant de numéroter quoi que ce soit :
+            // refuser ligne après ligne faisait corriger et renvoyer autant de
+            // fois qu'il y a d'articles courts.
+            $demandes = [];
+            foreach ($data->lines as $ligne) {
+                $demandes[(int) $ligne->productId] = ($demandes[(int) $ligne->productId] ?? 0) + (int) $ligne->quantity;
+            }
+            app(VerificateurDeStock::class)->verifier((int) $data->fromWarehouseId, $demandes);
 
             $transfer = Transfer::create([
                 'reference' => $this->numbers->next('transfer'),

@@ -1121,6 +1121,8 @@ final class SaleController extends Controller
                 'is_blocked' => $sale->customer->is_blocked,
             ] : null,
             'warehouse' => $sale->warehouse?->code,
+            // L'écran de modification choisit le client parmi ceux de ce lieu.
+            'warehouse_id' => $sale->warehouse_id,
             'subtotal' => (float) $sale->subtotal,
             'discount_percent' => (float) $sale->discount_percent,
             // Les trois montants : l'ecran affiche HT, TVA et TTC des qu'un
@@ -1161,7 +1163,7 @@ final class SaleController extends Controller
             return response()->json(array_filter([
                 'message' => $e->getMessage(),
                 // Les manques, article par article : l'écran peut les lister.
-                'shortages' => $e instanceof \App\Domain\Sales\Exceptions\StockInsuffisantPourVenteException ? $e->manques : null,
+                'shortages' => $e instanceof \App\Domain\Stock\Exceptions\ManquesDeStockException ? $e->manques : null,
             ], static fn ($v) => $v !== null), 422);
         }
 
