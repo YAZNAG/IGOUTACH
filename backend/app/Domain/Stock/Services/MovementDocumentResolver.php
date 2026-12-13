@@ -72,7 +72,8 @@ final class MovementDocumentResolver
             $tiers['App\Domain\Sales\Models\Sale'] = DB::table('sales')
                 ->leftJoin('customers', 'customers.id', '=', 'sales.customer_id')
                 ->whereIn('sales.id', array_unique($parType['App\Domain\Sales\Models\Sale']))
-                ->pluck(DB::raw("COALESCE(customers.name, 'Client de passage')"), 'sales.id')
+                ->get(['sales.id', DB::raw("COALESCE(customers.name, 'Client de passage') as client")])
+                ->pluck('client', 'id')
                 ->all();
         }
         if (isset($parType['goods_receipt'])) {
