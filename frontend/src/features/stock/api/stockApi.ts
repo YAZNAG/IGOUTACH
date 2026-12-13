@@ -44,7 +44,7 @@ export interface StockMovement {
   quantity: number
   balance_after: number
   /** Numero lisible du document d'origine, resolu par le serveur. */
-  document: { label: string; kind: string | null; id: number | null } | null
+  document: { label: string; kind: string | null; id: number | null; party?: string | null } | null
   note: string | null
   user: string | null
 }

@@ -34,12 +34,21 @@ function errorMessage(error: unknown, fallback: string): string {
   return fallback
 }
 
+/** Identifiant de la fiche à ouvrir d'emblée, lu dans l'adresse (« ?detail=12 »). */
+function detailDepuisUrl(): number | null {
+  const brut = new URLSearchParams(window.location.search).get('detail')
+  const id = brut ? Number(brut) : 0
+  return Number.isInteger(id) && id > 0 ? id : null
+}
+
 export function InventoryPage() {
   const can = usePermission()
   const canApprove = can('inventory.approve')
 
   const { data: warehouses = [] } = useWarehouseOptions()
-  const [selectedId, setSelectedId] = useState<number | null>(null)
+  // « ?detail=ID » ouvre directement la fiche : c'est le lien que posent le
+  // journal des mouvements et les autres écrans.
+  const [selectedId, setSelectedId] = useState<number | null>(detailDepuisUrl())
 
   if (selectedId !== null) {
     return <InventoryDetail id={selectedId} canApprove={canApprove} onBack={() => setSelectedId(null)} />

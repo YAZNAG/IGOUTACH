@@ -10,6 +10,23 @@ import { Select } from '@/components/ui/Select'
 import { paginationInfo, SortableTh, type SortState } from '@/components/ui/SortableTh'
 import { useWarehouseOptions } from '@/features/access/hooks'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
+
+/** La page du document d'origine, quand elle existe. */
+function lienDocument(kind: string | null, id: number | null): string | null {
+  if (!kind || !id) return null
+  switch (kind) {
+    case 'sale':
+      return `/ventes?detail=${id}`
+    case 'transfer':
+      return `/transferts?detail=${id}`
+    case 'goods_receipt':
+      return `/goods-receipts/${id}`
+    case 'inventory':
+      return `/inventaire?detail=${id}`
+    default:
+      return null
+  }
+}
 import { usePermission } from '@/hooks/usePermission'
 import { cn, formatDateHeure, formatNumber } from '@/lib/utils'
 import { useMovements, useMovementTypes } from '../hooks'
@@ -207,13 +224,14 @@ export function MovementsJournalPage() {
                       Solde
                     </SortableTh>
                     <th className="px-5 py-3 font-medium">Document</th>
+                    <th className="px-5 py-3 font-medium">Client / Fournisseur</th>
                     <th className="px-5 py-3 font-medium">Auteur</th>
                   </tr>
                 </thead>
                 <tbody>
                   {lignes.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="px-5 py-10 text-center text-muted">
+                      <td colSpan={9} className="px-5 py-10 text-center text-muted">
                         {filtreActif
                           ? 'Aucun mouvement ne correspond à ces filtres.'
                           : 'Aucun mouvement enregistré.'}
@@ -256,7 +274,20 @@ export function MovementsJournalPage() {
                           {formatNumber(m.balance_after)}
                         </td>
                         <td className="px-5 py-3 text-muted">
-                          {m.document?.label ?? <span className="text-faint">—</span>}
+                          {(() => {
+                            const lien = lienDocument(m.document?.kind ?? null, m.document?.id ?? null)
+                            if (!m.document) return <span className="text-faint">—</span>
+                            return lien ? (
+                              <Link to={lien} className="mono text-sky hover:underline" title="Ouvrir le document">
+                                {m.document.label}
+                              </Link>
+                            ) : (
+                              m.document.label
+                            )
+                          })()}
+                        </td>
+                        <td className="px-5 py-3 text-ink">
+                          {m.document?.party ?? <span className="text-faint">—</span>}
                         </td>
                         <td className="px-5 py-3 text-ink">
                           {m.user ?? <span className="text-faint">Non attribué</span>}

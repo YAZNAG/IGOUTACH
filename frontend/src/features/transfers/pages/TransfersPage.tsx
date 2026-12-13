@@ -147,8 +147,17 @@ function ArticlesTransferes({
  * Transferts inter-lieux : liste avec alerte transit > 3 jours,
  * création (envoi) et réception avec saisie des écarts.
  */
+/** Identifiant de la fiche à ouvrir d'emblée, lu dans l'adresse (« ?detail=12 »). */
+function detailDepuisUrl(): number | null {
+  const brut = new URLSearchParams(window.location.search).get('detail')
+  const id = brut ? Number(brut) : 0
+  return Number.isInteger(id) && id > 0 ? id : null
+}
+
 export function TransfersPage() {
-  const [detailId, setDetailId] = useState<number | null>(null)
+  // « ?detail=ID » ouvre directement la fiche : c'est le lien que posent le
+  // journal des mouvements et les autres écrans.
+  const [detailId, setDetailId] = useState<number | null>(detailDepuisUrl())
 
   if (detailId !== null) {
     return <TransferDetailView id={detailId} onBack={() => setDetailId(null)} />
@@ -636,7 +645,7 @@ function CreateTransferPanel({ onClose, draftId = null }: { onClose: () => void;
           {lines.length === 0 ? <p className="text-sm text-muted">Aucun article ajouté.</p> : null}
         </div>
 
-        {erreur ? <p className="rounded border border-line bg-bad-bg px-3 py-2 text-sm text-bad">{erreur}</p> : null}
+        {erreur ? <p className="whitespace-pre-line rounded border border-line bg-bad-bg px-3 py-2 text-sm text-bad">{erreur}</p> : null}
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Deux sorties : garder le bon pour plus tard, ou faire partir la
@@ -749,7 +758,7 @@ function TransferDetailView({ id, onBack }: { id: number; onBack: () => void }) 
       </div>
 
       {receive.isError ? (
-        <p className="rounded border border-line bg-bad-bg px-3 py-2 text-sm text-bad">
+        <p className="whitespace-pre-line rounded border border-line bg-bad-bg px-3 py-2 text-sm text-bad">
           {errorMessage(receive.error, 'Réception impossible.')}
         </p>
       ) : null}
