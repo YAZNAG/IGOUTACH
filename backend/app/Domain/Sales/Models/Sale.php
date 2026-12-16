@@ -54,6 +54,7 @@ final class Sale extends Model
         'user_id',
         'subtotal',
         'discount_percent',
+        'discount_amount',
         'total',
         // TVA du lieu, figée au moment du document : un changement de taux ne
         // doit pas réécrire les factures déjà émises.
@@ -82,6 +83,7 @@ final class Sale extends Model
         return [
             'subtotal' => 'decimal:2',
             'discount_percent' => 'decimal:2',
+            'discount_amount' => 'decimal:2',
             'total' => 'decimal:2',
             'paid_amount' => 'decimal:2',
             'confirmed_at' => 'datetime',

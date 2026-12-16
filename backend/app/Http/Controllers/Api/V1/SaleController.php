@@ -827,6 +827,8 @@ final class SaleController extends Controller
             'customer_id' => ['nullable', 'integer', 'exists:customers,id'],
             'warehouse_id' => ['required', 'integer', 'exists:warehouses,id', new WarehouseAccessible],
             'discount_percent' => ['sometimes', 'numeric', 'between:0,100'],
+            // Remise en montant : prioritaire sur le pourcentage quand les deux arrivent.
+            'discount_amount' => ['sometimes', 'nullable', 'numeric', 'min:0'],
             'note' => ['nullable', 'string', 'max:255'],
             'lines' => ['required', 'array', 'min:1'],
             'lines.*.product_id' => ['required', 'integer', 'exists:products,id'],
@@ -835,6 +837,7 @@ final class SaleController extends Controller
         ]);
 
         $discount = (float) ($data['discount_percent'] ?? 0);
+        $remiseDemandee = isset($data['discount_amount']) ? (float) $data['discount_amount'] : null;
         if ($discount > 10 && ! ($request->user()?->can('sale.discount_over_limit') ?? false)) {
             return response()->json(['message' => 'Remise supérieure à 10 % : autorisation requise.'], 422);
         }
@@ -870,7 +873,7 @@ final class SaleController extends Controller
         }
 
         try {
-            $sale = DB::transaction(function () use ($data, $discount, $canBelowFloor, $resolver, $margins, $cost, $numbers, $request): Sale {
+            $sale = DB::transaction(function () use ($data, $discount, $remiseDemandee, $canBelowFloor, $resolver, $margins, $cost, $numbers, $request): Sale {
                 [$prepared, $subtotal] = $this->preparerLignes(
                     $data['lines'],
                     $data['customer_id'] ?? null,
@@ -881,10 +884,15 @@ final class SaleController extends Controller
                     $cost,
                 );
 
+                // La remise se compte en dirhams ; le pourcentage n'en est que
+                // la lecture. Donnée en montant, elle l'emporte et le pourcentage
+                // se recalcule, plafond de remise compris.
+                [$remise, $discount] = $this->remise($subtotal, $discount, $remiseDemandee, $request);
+
                 // La TVA du lieu s'applique apres la remise : elle porte sur ce
                 // que le client paie, pas sur le prix affiche avant rabais.
                 $taxe = app(TaxeDuLieu::class)->decomposer(
-                    round($subtotal * (1 - $discount / 100), 2),
+                    round($subtotal - $remise, 2),
                     (int) $data['warehouse_id'],
                 );
 
@@ -897,6 +905,7 @@ final class SaleController extends Controller
                     'user_id' => $request->user()?->id,
                     'subtotal' => round($subtotal, 2),
                     'discount_percent' => $discount,
+                    'discount_amount' => $remise,
                     // « total » reste ce que le client doit : TTC des qu'un
                     // lieu facture la TVA, inchange partout ailleurs.
                     'total' => $taxe['ttc'],
@@ -954,6 +963,7 @@ final class SaleController extends Controller
         $data = $request->validate([
             'customer_id' => ['sometimes', 'nullable', 'integer', 'exists:customers,id'],
             'discount_percent' => ['sometimes', 'numeric', 'between:0,100'],
+            'discount_amount' => ['sometimes', 'nullable', 'numeric', 'min:0'],
             'note' => ['sometimes', 'nullable', 'string', 'max:255'],
             'lines' => ['required', 'array', 'min:1'],
             'lines.*.product_id' => ['required', 'integer', 'exists:products,id'],
@@ -965,6 +975,10 @@ final class SaleController extends Controller
         // document d'un dépôt à l'autre, avec un numéro déjà attribué.
         $clientId = array_key_exists('customer_id', $data) ? $data['customer_id'] : $sale->customer_id;
         $discount = (float) ($data['discount_percent'] ?? $sale->discount_percent);
+        // Montant explicite, sinon pourcentage explicite, sinon ce que la vente portait déjà.
+        $remiseDemandee = array_key_exists('discount_amount', $data) && $data['discount_amount'] !== null
+            ? (float) $data['discount_amount']
+            : (array_key_exists('discount_percent', $data) ? null : (float) $sale->discount_amount);
 
         $mauvaisLieu = $this->verifierClientDuLieu($clientId !== null ? (int) $clientId : null, (int) $sale->warehouse_id);
         if ($mauvaisLieu !== null) {
@@ -995,7 +1009,7 @@ final class SaleController extends Controller
         }
 
         try {
-            DB::transaction(function () use ($sale, $data, $clientId, $discount, $request, $resolver, $margins, $cost): void {
+            DB::transaction(function () use ($sale, $data, $clientId, $discount, $remiseDemandee, $request, $resolver, $margins, $cost): void {
                 [$prepared, $subtotal] = $this->preparerLignes(
                     $data['lines'],
                     $clientId,
@@ -1011,9 +1025,11 @@ final class SaleController extends Controller
                     $sale->lines()->create($line);
                 }
 
+                [$remise, $discount] = $this->remise($subtotal, $discount, $remiseDemandee, $request);
+
                 // Le lieu du brouillon decide du taux, comme a la creation.
                 $taxe = app(TaxeDuLieu::class)->decomposer(
-                    round($subtotal * (1 - $discount / 100), 2),
+                    round($subtotal - $remise, 2),
                     (int) $sale->warehouse_id,
                 );
 
@@ -1021,6 +1037,7 @@ final class SaleController extends Controller
                     'customer_id' => $clientId,
                     'subtotal' => round($subtotal, 2),
                     'discount_percent' => $discount,
+                    'discount_amount' => $remise,
                     'total' => $taxe['ttc'],
                     'tax_rate' => $taxe['rate'],
                     'tax_amount' => $taxe['tva'],
@@ -1125,6 +1142,7 @@ final class SaleController extends Controller
             'warehouse_id' => $sale->warehouse_id,
             'subtotal' => (float) $sale->subtotal,
             'discount_percent' => (float) $sale->discount_percent,
+            'discount_amount' => (float) $sale->discount_amount,
             // Les trois montants : l'ecran affiche HT, TVA et TTC des qu'un
             // lieu facture la taxe, et le seul total ailleurs.
             'tax_rate' => (float) $sale->tax_rate,
@@ -1285,5 +1303,35 @@ final class SaleController extends Controller
             'sale' => $sale,
             'lines' => $lines,
         ])->download('BL-'.$sale->reference.'.pdf');
+    }
+
+    /**
+     * Remise effective d'une vente : [montant, pourcentage].
+     *
+     * Le montant demandé, s'il y en a un, fait foi (borné au sous-total) et
+     * le pourcentage en découle ; sinon le pourcentage s'applique. Le plafond
+     * de remise se juge sur le pourcentage effectif : 50 DH sur 100 DH, c'est
+     * 50 %, quelle que soit la façon de le saisir.
+     *
+     * @return array{0: float, 1: float}
+     */
+    private function remise(float $subtotal, float $pourcentage, ?float $montant, Request $request): array
+    {
+        if ($montant !== null) {
+            $remise = round(min(max($montant, 0.0), max($subtotal, 0.0)), 2);
+            $pourcentage = $subtotal > 0 ? round($remise / $subtotal * 100, 2) : 0.0;
+        } else {
+            $remise = round($subtotal * $pourcentage / 100, 2);
+        }
+
+        if ($pourcentage > 10 && ! ($request->user()?->can('sale.discount_over_limit') ?? false)) {
+            throw new RuntimeException(sprintf(
+                'Remise de %s %% (%s DH) : au-delà de 10 %%, elle demande une autorisation.',
+                number_format($pourcentage, 1, ',', ' '),
+                number_format($remise, 2, ',', ' '),
+            ));
+        }
+
+        return [$remise, $pourcentage];
     }
 }

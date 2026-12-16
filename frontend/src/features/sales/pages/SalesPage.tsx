@@ -76,6 +76,7 @@ interface SaleDetail {
   warehouse_id?: number | null
   subtotal: number
   discount_percent: number
+  discount_amount?: number
   /** TVA du lieu : 0 partout ailleurs. */
   tax_rate?: number
   tax_amount?: number
@@ -1182,6 +1183,9 @@ export function SaleDetailView({ id, onBack }: { id: number; onBack: () => void 
   const [payMode, setPayMode] = useState<'unpaid' | 'paid'>('paid')
   const [payAmount, setPayAmount] = useState('')
   const [payMethodId, setPayMethodId] = useState(0)
+  // Remise en dirhams, décidée au moment de valider : elle réduit le total
+  // dû, elle ne part jamais au crédit du client.
+  const [remiseMontant, setRemiseMontant] = useState('')
 
   const { data: sale } = useQuery<SaleDetail>({
     queryKey: [...KEY, 'detail', id],
@@ -1202,8 +1206,22 @@ export function SaleDetailView({ id, onBack }: { id: number; onBack: () => void 
     staleTime: 5 * 60_000,
   })
 
+  /** Les montants de la confirmation, recalculés à chaque frappe sur la remise. */
+  function montantsConfirmation() {
+    const sousTotal = sale?.subtotal ?? 0
+    const saisie = Number(remiseMontant)
+    const remise = Number.isFinite(saisie) ? Math.min(Math.max(saisie, 0), sousTotal) : 0
+    const pourcentage = sousTotal > 0 ? (remise / sousTotal) * 100 : 0
+    const ht = Math.round((sousTotal - remise) * 100) / 100
+    const taux = sale?.tax_rate ?? 0
+    const total = Math.round(ht * (1 + taux / 100) * 100) / 100
+    return { sousTotal, remise, pourcentage, ht, total, taux }
+  }
+
   function openConfirm() {
     setPayMode('paid')
+    const remiseActuelle = sale?.discount_amount ?? (sale ? Math.round(sale.subtotal * sale.discount_percent) / 100 : 0)
+    setRemiseMontant(remiseActuelle > 0 ? String(remiseActuelle) : '')
     setPayAmount(sale ? String(sale.total) : '')
     setPayMethodId(0)
     setConfirmOpen(true)
@@ -1212,6 +1230,19 @@ export function SaleDetailView({ id, onBack }: { id: number; onBack: () => void 
   const confirm = useMutation({
     mutationFn: async () => {
       await ensureCsrfCookie()
+
+      // La remise décidée à la validation est enregistrée sur le brouillon
+      // avant de le confirmer : le total dû baisse d'autant, rien ne part
+      // au crédit pour cette part.
+      const { remise, total: totalNet } = montantsConfirmation()
+      if (sale?.type === 'invoice' && Math.abs(remise - (sale.discount_amount ?? 0)) > 0.004) {
+        await api.put(`/sales/${id}`, {
+          customer_id: sale.customer?.id ?? null,
+          discount_amount: remise,
+          lines: sale.lines.map((l) => ({ product_id: l.product_id, quantity: l.quantity, unit_price: l.unit_price })),
+        })
+      }
+
       await api.post(`/sales/${id}/confirm`)
 
       // Règlement enregistré dans la foulée : le reste part au crédit client.
@@ -1226,7 +1257,7 @@ export function SaleDetailView({ id, onBack }: { id: number; onBack: () => void 
       ) {
         await api.post('/payments', {
           customer_id: sale.customer.id,
-          amount: Math.min(amount, sale.total),
+          amount: Math.min(amount, totalNet),
           payment_method_id: payMethodId || null,
           sale_id: id,
           received_at: new Date().toISOString().slice(0, 10),
@@ -1667,9 +1698,53 @@ export function SaleDetailView({ id, onBack }: { id: number; onBack: () => void 
             onMouseDown={(e) => e.stopPropagation()}
           >
             <h2 className="text-base font-semibold text-ink">Confirmer {sale.reference}</h2>
-            <p className="mt-1 text-sm text-muted">
-              Le stock sera sorti automatiquement. Total : <strong className="text-ink">{formatNumber(sale.total)} DH</strong>
-            </p>
+            <p className="mt-1 text-sm text-muted">Le stock sera sorti automatiquement.</p>
+
+            {(() => {
+              const m = montantsConfirmation()
+              return (
+                <div className="mt-4 grid gap-3 rounded border border-line bg-bg p-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
+                  <Field label="Remise (DH)" htmlFor="confirm-remise">
+                    <Input
+                      id="confirm-remise"
+                      type="number"
+                      min={0}
+                      max={m.sousTotal}
+                      step={0.01}
+                      value={remiseMontant}
+                      onChange={(e) => {
+                        setRemiseMontant(e.target.value)
+                        // Le montant payé suit le nouveau total tant qu'on paie tout.
+                        if (payMode === 'paid') {
+                          const saisie = Number(e.target.value)
+                          const r = Number.isFinite(saisie) ? Math.min(Math.max(saisie, 0), m.sousTotal) : 0
+                          const ht = Math.round((m.sousTotal - r) * 100) / 100
+                          setPayAmount(String(Math.round(ht * (1 + m.taux / 100) * 100) / 100))
+                        }
+                      }}
+                      className="text-right"
+                      placeholder="0"
+                    />
+                  </Field>
+                  <div className="text-sm">
+                    <p className="text-xs font-medium text-muted">Soit</p>
+                    <p className="tabular text-lg font-semibold text-ink">{m.pourcentage.toFixed(m.pourcentage % 1 === 0 ? 0 : 1)} %</p>
+                  </div>
+                  <div className="text-right text-sm">
+                    <p className="text-xs font-medium text-muted">
+                      Sous-total {formatNumber(m.sousTotal)} DH{m.remise > 0 ? ` − remise ${formatNumber(m.remise)} DH` : ''}
+                      {m.taux > 0 ? ` + TVA ${m.taux} %` : ''}
+                    </p>
+                    <p className="tabular text-lg font-semibold text-ink">Total à payer : {formatNumber(m.total)} DH</p>
+                  </div>
+                  {m.pourcentage > 10 ? (
+                    <p className="text-xs text-warn sm:col-span-3">
+                      Au-delà de 10 % de remise, la validation demande l'autorisation « remise au-delà du plafond ».
+                    </p>
+                  ) : null}
+                </div>
+              )
+            })()}
 
             {confirm.isError ? (
               <p className="mt-3 whitespace-pre-line rounded border border-line bg-bad-bg px-3 py-2 text-sm text-bad">
@@ -1688,7 +1763,7 @@ export function SaleDetailView({ id, onBack }: { id: number; onBack: () => void 
                 <div className="flex gap-2">
                   <button
                     type="button"
-                    onClick={() => { setPayMode('paid'); setPayAmount(String(sale.total)) }}
+                    onClick={() => { setPayMode('paid'); setPayAmount(String(montantsConfirmation().total)) }}
                     className={`flex-1 rounded border px-3 py-2 text-sm font-medium transition-colors ${
                       payMode === 'paid' ? 'border-sky bg-bg text-sky' : 'border-line text-muted hover:text-ink'
                     }`}
@@ -1719,7 +1794,7 @@ export function SaleDetailView({ id, onBack }: { id: number; onBack: () => void 
                           onChange={(e) => setPayAmount(e.target.value)}
                           className="text-right"
                         />
-                        <Button variant="outline" onClick={() => setPayAmount(String(sale.total))} title="Tout payer">
+                        <Button variant="outline" onClick={() => setPayAmount(String(montantsConfirmation().total))} title="Tout payer">
                           Tout
                         </Button>
                       </div>
@@ -1739,7 +1814,8 @@ export function SaleDetailView({ id, onBack }: { id: number; onBack: () => void 
                     <p className="text-sm sm:col-span-2">
                       {(() => {
                         const amount = Number(payAmount)
-                        const rest = sale.total - (Number.isFinite(amount) ? Math.min(amount, sale.total) : 0)
+                        const totalNet = montantsConfirmation().total
+                        const rest = totalNet - (Number.isFinite(amount) ? Math.min(amount, totalNet) : 0)
                         return rest > 0.005 ? (
                           <span className="font-medium text-warn">
                             Reste {formatNumber(rest)} DH → ajouté au crédit du client
@@ -1752,7 +1828,7 @@ export function SaleDetailView({ id, onBack }: { id: number; onBack: () => void 
                   </div>
                 ) : (
                   <p className="rounded border border-line bg-warn-bg px-3 py-2 text-sm text-warn">
-                    La totalité ({formatNumber(sale.total)} DH) sera ajoutée au <strong>crédit du client</strong>
+                    La totalité ({formatNumber(montantsConfirmation().total)} DH) sera ajoutée au <strong>crédit du client</strong>
                     {sale.customer ? <> (encours actuel : {formatNumber(sale.customer.balance)} DH)</> : null}.
                   </p>
                 )}
