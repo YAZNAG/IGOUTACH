@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
-import { ArrowLeft, ImageOff, Minus, Plus, ShoppingCart, Trash2, X } from 'lucide-react'
+import { ArrowLeft, ImageOff, Lock, Minus, Pencil, Plus, ShoppingCart, Trash2, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Badge } from '@/components/ui/Badge'
@@ -172,6 +172,23 @@ export function VenteDirectePage() {
     })()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [customerId, walkIn])
+
+  /**
+   * Déverrouille le prix d'une ligne pour le saisir à la main, ou le
+   * reverrouille : le tarif du serveur est alors repris.
+   */
+  async function basculerPrix(productId: number) {
+    const ligne = panier.find((l) => l.product_id === productId)
+    if (!ligne) return
+    if (!ligne.manual) {
+      setPanier((prev) => prev.map((l) => (l.product_id === productId ? { ...l, manual: true } : l)))
+      return
+    }
+    const prix = await prixPour(productId, ligne.quantity)
+    setPanier((prev) => prev.map((l) => (l.product_id === productId
+      ? { ...l, manual: false, unit_price: prix?.unit_price ?? l.unit_price, price_type_code: prix?.price_type_code ?? l.price_type_code }
+      : l)))
+  }
 
   const sousTotal = panier.reduce((s, l) => s + l.quantity * l.unit_price, 0)
   const unites = panier.reduce((s, l) => s + l.quantity, 0)
@@ -387,6 +404,17 @@ export function VenteDirectePage() {
                         ) : (
                           <span className="tabular text-xs text-muted">× {formatNumber(l.unit_price)}</span>
                         )}
+                        {/* Le prix se modifie à la demande : déverrouillé, il se saisit
+                            à la main ; reverrouillé, le tarif du serveur revient. */}
+                        <button
+                          type="button"
+                          onClick={() => void basculerPrix(l.product_id)}
+                          className={cn('rounded p-1', l.manual ? 'text-warn hover:bg-warn-bg' : 'text-muted hover:text-ink')}
+                          title={l.manual ? 'Reverrouiller (reprendre le prix automatique)' : 'Modifier le prix'}
+                          aria-label={l.manual ? 'Reverrouiller le prix' : 'Modifier le prix'}
+                        >
+                          {l.manual ? <Lock className="h-3.5 w-3.5" /> : <Pencil className="h-3.5 w-3.5" />}
+                        </button>
                         <span className="tabular ml-auto text-sm font-semibold text-ink">{formatNumber(l.quantity * l.unit_price)} DH</span>
                       </div>
                       {l.quantity > l.current_stock ? (
