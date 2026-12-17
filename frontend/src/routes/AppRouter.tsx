@@ -25,7 +25,7 @@ import {
   ReceivePurchaseOrderPage,
   SupplierCreditsPage,
 } from '@/features/purchases'
-import { QuotesPage, SalesPage } from '@/features/sales'
+import { QuotesPage, SalesPage, VenteDirectePage } from '@/features/sales'
 import { TransfersPage } from '@/features/transfers'
 import { PricingPage, ProductCostsPage, PurchasePricesPage } from '@/features/pricing'
 import { SessionsPage } from '@/features/sessions'
@@ -94,6 +94,7 @@ export const router = createBrowserRouter([
           { path: '/goods-receipts/:id', element: <GoodsReceiptDetailPage /> },
           { path: '/supplier-credits', element: <SupplierCreditsPage /> },
           { path: '/ventes', element: <SalesPage /> },
+          { path: '/ventes/directe', element: <VenteDirectePage /> },
           { path: '/devis', element: <QuotesPage /> },
           { path: '/reglements', element: <PaymentsPage /> },
           { path: '/credits-clients', element: <CustomerCreditsPage /> },

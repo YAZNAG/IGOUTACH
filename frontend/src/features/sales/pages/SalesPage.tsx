@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { ArrowLeft, Download, FileDown, FileText, HandCoins, Lock, LockOpen, Pencil, Plus, Receipt, Table2, Trash2, TrendingUp, Wallet } from 'lucide-react'
 import { StatTile } from '@/features/dashboard/components/StatTile'
 import { useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardBody, CardHeader } from '@/components/ui/Card'
@@ -244,6 +245,7 @@ export function SalesPage() {
 }
 
 function SalesList({ onOpen }: { onOpen: (id: number) => void }) {
+  const navigate = useNavigate()
   const can = usePermission()
   const qc = useQueryClient()
   const [page, setPage] = useState(1)
@@ -511,7 +513,7 @@ function SalesList({ onOpen }: { onOpen: (id: number) => void }) {
               <FileText className="h-4 w-4" />
               Depuis un devis
             </Button>
-            <Button onClick={() => { setCreating((v) => !v); setPickingQuote(false) }}>
+            <Button onClick={() => navigate('/ventes/directe')}>
               <Plus className="h-4 w-4" />
               Vente directe
             </Button>
